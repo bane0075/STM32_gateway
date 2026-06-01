@@ -57,6 +57,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define HC_SR04_Trig_Pin GPIO_PIN_0
+#define HC_SR04_Trig_GPIO_Port GPIOB
+#define Buzzer_Pin GPIO_PIN_3
+#define Buzzer_GPIO_Port GPIOB
+#define Light_DO_Pin GPIO_PIN_4
+#define Light_DO_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

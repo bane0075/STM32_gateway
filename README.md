@@ -50,9 +50,9 @@
 | 主控开发板 | STM32F103C8T6 (最小系统板) | 运行 FreeRTOS 和所有业务代码 |
 | 显示屏 | 0.96 寸 I2C OLED (SSD1306, 128x64) | 显示传感器数据、阈值和状态 |
 | Wi-Fi 模块 | ESP32 DevKit (AT 固件) | MQTT 联网通信 |
-| 超声波模块 | HC-SR04 | 测距 |
+| 超声波模块 | HC-SR04 | 测距（PA6 TIM3_CH1 轮询方式） |
 | 光敏电阻模块 | — | 光照检测（DO + AO） |
-| 有源蜂鸣器 | — | 超阈值报警 |
+| 有源蜂鸣器 | — | 超阈值报警（PB3） |
 | 旋转编码器 | EC11 (带按键) | 调节报警阈值 |
 | RS485 收发器 | SP3485 | TTL ↔ RS485 电平转换（快递中） |
 | 温湿度传感器 | 恒智微鑫 HZ8706-485 或类似 | Modbus RTU 从机（快递中） |
@@ -64,17 +64,15 @@
 
 | 外设 | 引脚 | 说明 |
 |:---|:---|:---|
-| USART1 (ESP32) | PA9(TX), PA10(RX) | 115200-8-N-1 |
-| USART2 (RS485) | PA2(TX), PA3(RX) | 9600-8-N-1（快递未到前作 printf） |
-| RS485 方向控制 | PB0 | 高=发送，低=接收 |
+| USART1 (调试/ESP32) | PA9(TX), PA10(RX) | 115200-8-N-1（当前注释，用 LED 测试） |
 | I2C1 (OLED) | PB6(SCL), PB7(SDA) | 100kHz |
-| SPI1 (W25Q64) | PA5(SCK), PA6(MISO), PA7(MOSI), PA4(CS) | Flash 存储 |
 | TIM2 (编码器) | PA0(CH1), PA1(CH2) | Encoder Mode |
-| TIM3_CH4 (Echo) | PB1 | 输入捕获，HC-SR04 回响 |
-| HC-SR04 Trig | PB0 | 输出 10us 高电平（复用 RS485 方向脚，快递到前使用） |
+| TIM3 (HC-SR04) | PA6(CH1/Echo), PB0(Trig) | Input Capture 轮询方式，PSC=0, 72MHz |
+| HC-SR04 Trig | PB0 | 输出 10us 高电平触发测距 |
 | 蜂鸣器 | PB3 | GPIO 推挽输出，高电平响 |
 | 光敏电阻 DO | PB4 | GPIO 输入 |
 | 光敏电阻 AO | PA4 | ADC1_IN4 |
+| 板载 LED | PC13 | 开漏输出（低电平亮），用于调试 |
 | SWD (调试) | PA13(SWDIO), PA14(SWCLK) | ST-Link 下载调试 |
 
 ---
@@ -108,11 +106,16 @@
 ### 1. HC-SR04 超声波测距
 
 - **Trig**：PB0 输出 10us 高电平触发测距。
-- **Echo**：PB1 输入捕获（TIM3_CH4）测量高电平脉宽。
-- **距离公式**：`距离(cm) = 脉宽(us) / 58`。
-- **超时保护**：Echo 超过 38ms 判定无物体。
-- **发射间隔**：两次触发间隔 ≥ 60ms。
-- 状态：**暂未实现**
+- **Echo**：PA6 输入捕获（TIM3_CH1）测量高电平脉宽。
+- **驱动方式**：**普通 Input Capture + 轮询**（不用 PWM Input + 中断，不稳定）。
+- **距离公式**：`距离(cm) = 脉宽(us) / 58`（PSC=0, 72MHz, 1 tick = 1/72μs）。
+- **超时保护**：Echo 超过 50ms 判定无物体。
+- **状态**：✅ **已完成基础验证，LED 距离感应正常**
+
+> ⚠️ **踩坑记录**：
+> - PWM Input 模式（Slave Mode Reset + TI1FP1）在 TIM3 上不稳定，改用普通 Input Capture + 轮询解决。
+> - distance_test 用 TIM1 (8MHz HSI) 稳定，my_gateway 用 TIM3 (72MHz HSE+PLL)，时钟差异需注意。
+> - CH2 (Indirect) 必须手动启动 `HAL_TIM_IC_Start(&htim3, TIM_CHANNEL_2)`，否则中断不触发。
 
 ### 2. OLED 显示 (SSD1306, I2C)
 
@@ -191,21 +194,20 @@
 | 2 | SYS | Debug = Serial Wire (SWD) |
 | 3 | RCC | HSE = Crystal/Ceramic Resonator, LSE=Disable |
 | 4 | Clock Config | HSE→PLL→72MHz, APB1=36MHz, APB2=72MHz |
-| 5 | USART1 | Mode=Asynchronous, Baud=115200 (ESP32) |
-| 6 | USART2 | Mode=Asynchronous, Baud=115200 (调试，RS485 到手后改 9600) |
-| 7 | I2C1 | I2C, Speed=100kHz (OLED) |
-| 8 | TIM2 | Combined Channels=Encoder Mode (编码器) |
-| 9 | FreeRTOS | Interface=CMSIS_V2, 5个任务 |
-| 10 | Project Manager | Toolchain=MDK-ARM V5, 勾选 Keep User Code |
+| 5 | USART1 | Mode=Asynchronous, Baud=115200 (调试，当前注释) |
+| 6 | I2C1 | I2C, Speed=100kHz (OLED) |
+| 7 | TIM2 | Combined Channels=Encoder Mode (编码器) |
+| 8 | TIM3 | PSC=0, CH1=Input_Capture_direct(Rising), CH2=Input_Capture_indirect(Falling) |
+| 9 | ADC1 | IN4 (PA4, 光敏电阻 AO) |
+| 10 | GPIO | PB0=HC_SR04_Trig, PB3=Buzzer, PB4=Light_DO, PC13=LED |
+| 11 | Project Manager | Toolchain=MDK-ARM V5, 勾选 Keep User Code |
 
 ### 后续待补充的外设 (CubeMX 中补充)
 
 | 待配 | 外设 | 说明 |
 |:---:|:---|:---|
-| ⬜ | TIM3_CH4 | HC-SR04 Echo 输入捕获 |
-| ⬜ | ADC1_IN4 (PA4) | 光敏电阻 AO |
+| ⬜ | USART2 | RS485 到手后配置 |
 | ⬜ | SPI1 | W25Q64 Flash（快递到后配） |
-| ⬜ | USART2 改 9600 | RS485 到手后改波特率 |
 
 ---
 
@@ -216,15 +218,20 @@ my_gateway/
 ├── Core/
 │   ├── Inc/               (HAL 配置头文件)
 │   └── Src/
-│       ├── main.c         (主程序 + 任务创建)
-│       ├── freertos.c     (FreeRTOS 初始化 + 任务句柄)
+│       ├── main.c         (主程序 + 距离感应 LED 测试)
+│       ├── gpio.c         (GPIO 初始化)
+│       ├── tim.c          (TIM2 编码器 + TIM3 输入捕获)
+│       ├── i2c.c          (I2C1 OLED)
+│       ├── adc.c          (ADC1 光敏电阻)
+│       ├── usart.c        (USART1 调试)
 │       └── stm32f1xx_it.c (中断服务函数)
 ├── Drivers/
 │   ├── BSP/
 │   │   ├── bsp_oled.c/h   (SSD1306 OLED I2C 驱动)
 │   │   ├── bsp_hcsr04.c/h (HC-SR04 超声波测距驱动)
 │   │   ├── bsp_encoder.c/h(EC11 编码器读取)
-│   │   ├── bsp_buzzer.c/h (蜂鸣器控制)
+│   │   ├── bsp_buzzer.h   (蜂鸣器宏定义)
+│   │   ├── bsp_delay.c/h  (延时函数)
 │   │   └── bsp_flash.c/h  (W25Q64 SPI Flash 底层驱动，快递中)
 │   ├── Modbus/
 │   │   └── modbus.c/h     (Modbus RTU 主站协议栈，快递中)
@@ -251,26 +258,39 @@ my_gateway/
 
 ## 开发进度
 
-| 模块 | 状态 |
-|:---|:---:|
-| CubeMX 工程搭建 | ✅ 已完成 |
-| bsp_oled | ⬜ 未开始 |
-| bsp_hcsr04 | ⬜ 未开始 |
-| bsp_encoder | ⬜ 未开始 |
-| bsp_buzzer | ⬜ 未开始 |
-| bsp_flash | 📦 快递中 |
-| esp_at | ⬜ 未开始 |
-| mqtt 协议栈 | ⬜ 未开始 |
-| command 环形缓冲区 | ⬜ 未开始 |
-| flash_cache | 📦 快递中 |
-| task_sensor | ⬜ 未开始 |
-| task_mqtt | ⬜ 未开始 |
-| task_at | ⬜ 未开始 |
-| task_encoder | ⬜ 未开始 |
-| task_display | ⬜ 未开始 |
+| 模块 | 状态 | 说明 |
+|:---|:---:|:---|
+| CubeMX 工程搭建 | ✅ 已完成 | STM32F103C8T6 + TIM2/3 + I2C1 + USART1 |
+| bsp_oled | ⬜ 未开始 | |
+| bsp_hcsr04 | ✅ 已完成 | 轮询方式测距，LED 距离感应验证通过 |
+| bsp_encoder | ⬜ 未开始 | |
+| bsp_buzzer | ⬜ 未开始 | |
+| bsp_delay | ✅ 已完成 | 空循环延时 |
+| bsp_flash | 📦 快递中 | |
+| esp_at | ⬜ 未开始 | |
+| mqtt 协议栈 | ⬜ 未开始 | |
+| command 环形缓冲区 | ⬜ 未开始 | |
+| flash_cache | 📦 快递中 | |
+| task_sensor | ⬜ 未开始 | |
+| task_mqtt | ⬜ 未开始 | |
+| task_at | ⬜ 未开始 | |
+| task_encoder | ⬜ 未开始 | |
+| task_display | ⬜ 未开始 | |
+
+---
+
+## 踩坑记录
+
+| 日期 | 问题 | 原因 | 解决 |
+|:---|:---|:---|:---|
+| 2026-06-01 | PWM Input 模式测距不稳定 | TIM3 Slave Mode Reset + TI1FP1 在 F103 上行为异常 | 改用普通 Input Capture + 轮询方式 |
+| 2026-06-01 | distance_test 用 TIM1 稳定 | TIM1 (APB2) 和 TIM3 (APB1) 的时钟树不同 | 确认两者的实际定时器时钟频率 |
+| 2026-06-01 | Keil 链接错误 Symbol multiply defined | usart.c 被加入 Keil 工程 2 次 | 删除重复的源文件 |
+| 2026-06-01 | CH2 中断不触发 | PWM Input 模式下 CH2 (Indirect) 不会自动启动 | 手动调用 HAL_TIM_IC_Start(&htim3, TIM_CHANNEL_2) |
+| 2026-06-01 | PC13 LED 状态不确定 | CubeMX 配成开漏 + 默认高，蓝 Pill 无外接上拉 | 改为推挽输出 + 默认低 |
 
 ---
 
 ## 技能标签
 
-`STM32F103C8T6` `FreeRTOS` `SSD1306` `HC-SR04` `EC11` `光敏电阻` `ADC` `蜂鸣器` `ESP32` `AT 指令` `MQTT 3.1.1` `透传模式` `RS485` `Modbus RTU` `W25Q64` `SPI Flash` `CRC16` `环形缓冲区` `断网续传` `魔数状态机` `手动报文封装` `CubeMX` `Keil MDK`
+`STM32F103C8T6` `FreeRTOS` `SSD1306` `HC-SR04` `EC11` `光敏电阻` `ADC` `蜂鸣器` `ESP32` `AT 指令` `MQTT 3.1.1` `透传模式` `RS485` `Modbus RTU` `W25Q64` `SPI Flash` `CRC16` `环形缓冲区` `断网续传` `魔数状态机` `手动报文封装` `CubeMX` `Keil MDK` `Input Capture 轮询`

@@ -55,7 +55,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
-
+extern UART_HandleTypeDef huart1;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -198,6 +198,33 @@ void SysTick_Handler(void)
 /* please refer to the startup file (startup_stm32f1xx.s).                    */
 /******************************************************************************/
 
+/**
+  * @brief This function handles USART1 global interrupt.
+  */
+void USART1_IRQHandler(void)
+{
+  /* USER CODE BEGIN USART1_IRQn 0 */
+
+  /* USER CODE END USART1_IRQn 0 */
+  HAL_UART_IRQHandler(&huart1);
+  /* USER CODE BEGIN USART1_IRQn 1 */
+
+  /* USER CODE END USART1_IRQn 1 */
+}
+
 /* USER CODE BEGIN 1 */
+
+/* TIM3 输入捕获回调 - 处理 HC-SR04 Echo 脉宽 */
+extern void HCSR04_OnCapture(uint32_t rise, uint32_t fall);
+
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM3)
+    {
+        uint32_t rise = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+        uint32_t fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_2);
+        HCSR04_OnCapture(rise, fall);
+    }
+}
 
 /* USER CODE END 1 */

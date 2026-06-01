@@ -18,11 +18,16 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "adc.h"
+#include "i2c.h"
+#include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "bsp_hcsr04.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -54,7 +59,19 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* printf 重定向到 USART1 */
+int fputc(int ch, FILE *f)
+{
+    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 100);
+    return ch;
+}
 
+int fgetc(FILE *f)
+{
+    uint8_t ch;
+    HAL_UART_Receive(&huart1, &ch, 1, 100);
+    return (int)ch;
+}
 /* USER CODE END 0 */
 
 /**
@@ -86,14 +103,58 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_ADC1_Init();
+  MX_I2C1_Init();
+  MX_TIM2_Init();
+  MX_TIM3_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  HCSR04_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+      __HAL_TIM_SET_COUNTER(&htim3, 0);
+      __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_CC1);
+      __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_CC2);
+      
+      HAL_TIM_IC_Start(&htim3, TIM_CHANNEL_1);
+      HAL_TIM_IC_Start(&htim3, TIM_CHANNEL_2);
+      
+      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
+      for(uint32_t i = 0; i < 10; i++);
+      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
+      
+      uint8_t success = 0;
+      uint32_t expireTime = HAL_GetTick() + 50;
+      while (expireTime > HAL_GetTick())
+      {
+          if (__HAL_TIM_GET_FLAG(&htim3, TIM_FLAG_CC1) &&
+              __HAL_TIM_GET_FLAG(&htim3, TIM_FLAG_CC2))
+          {
+              success = 1;
+              break;
+          }
+      }
+      
+      HAL_TIM_IC_Stop(&htim3, TIM_CHANNEL_1);
+      HAL_TIM_IC_Stop(&htim3, TIM_CHANNEL_2);
+      
+      if (success == 1)
+      {
+          uint16_t ccr1 = __HAL_TIM_GET_COMPARE(&htim3, TIM_CHANNEL_1);
+          uint16_t ccr2 = __HAL_TIM_GET_COMPARE(&htim3, TIM_CHANNEL_2);
+          float dist = (float)(ccr2 - ccr1) / 58.0f;
+          
+          if (dist > 20.0f)
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+          else
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
+      }
+      
+      HAL_Delay(100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -109,6 +170,7 @@ void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
 
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
@@ -135,6 +197,12 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+  PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV6;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
   {
     Error_Handler();
   }
