@@ -27,7 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "bsp_hcsr04.h"
-#include <stdio.h>
+#include <stdio.h> // for printf and scanf
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -54,7 +54,6 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -65,7 +64,7 @@ int fputc(int ch, FILE *f)
     HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 100);
     return ch;
 }
-
+/* scanf 重定向到 USART1 */
 int fgetc(FILE *f)
 {
     uint8_t ch;
@@ -116,42 +115,21 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      __HAL_TIM_SET_COUNTER(&htim3, 0);
-      __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_CC1);
-      __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_CC2);
+      /* 中断方式测距: HCSR04_GetDistance() 内部发 Trig + 等中断回调 */
+      float dist = HCSR04_GetDistance();
       
-      HAL_TIM_IC_Start(&htim3, TIM_CHANNEL_1);
-      HAL_TIM_IC_Start(&htim3, TIM_CHANNEL_2);
-      
-      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
-      for(uint32_t i = 0; i < 10; i++);
-      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
-      
-      uint8_t success = 0;
-      uint32_t expireTime = HAL_GetTick() + 50;
-      while (expireTime > HAL_GetTick())
+      if (dist > 0 && dist < 400.0f)
       {
-          if (__HAL_TIM_GET_FLAG(&htim3, TIM_FLAG_CC1) &&
-              __HAL_TIM_GET_FLAG(&htim3, TIM_FLAG_CC2))
-          {
-              success = 1;
-              break;
-          }
-      }
-      
-      HAL_TIM_IC_Stop(&htim3, TIM_CHANNEL_1);
-      HAL_TIM_IC_Stop(&htim3, TIM_CHANNEL_2);
-      
-      if (success == 1)
-      {
-          uint16_t ccr1 = __HAL_TIM_GET_COMPARE(&htim3, TIM_CHANNEL_1);
-          uint16_t ccr2 = __HAL_TIM_GET_COMPARE(&htim3, TIM_CHANNEL_2);
-          float dist = (float)(ccr2 - ccr1) / 58.0f;
+          printf("Distance: %.2f cm\r\n", dist);
           
-          if (dist > 20.0f)
-              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+          if (dist < 20.0f)
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);  /* 亮: 近 */
           else
-              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
+              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);    /* 灭: 远 */
+      }
+      else
+      {
+          /* 超时或溢出: 保持上次状态 */
       }
       
       HAL_Delay(100);

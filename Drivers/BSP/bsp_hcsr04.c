@@ -1,19 +1,19 @@
 /*
  * bsp_hcsr04.c
  *
- * 标准 HC-SR04 超声波测距模块驱动实现 (PWM Input 输入捕获版本)
+ * 标准 HC-SR04 超声波测距模块驱动实现 (普通 IC + 中断方式)
  *
  * 硬件连接:
  *   Trig — PB0 (GPIO 推挽输出)
- *   Echo — PA6 (TIM3_CH1 输入捕获, PWM Input 模式)
+ *   Echo — PA6 (TIM3_CH1 输入捕获, CH1=direct Rising, CH2=indirect Falling)
  *   VCC  — 5V
  *   GND  — GND
  *
- * 测距原理 (PWM Input 模式):
+ * 测距原理 (普通 IC + 中断):
  *   1. Trig 输出 10us 高电平触发测距
- *   2. Echo 上升沿 → TIM3_CH1 捕获, 计数器自动 Reset 为 0
- *   3. Echo 下降沿 → TIM3_CH2 捕获当前 CNT
- *   4. CH2 - CH1 (≈ CH2) = 脉宽(us)
+ *   2. Echo 上升沿 → TIM3_CH1 捕获 (CC1 中断)
+ *   3. Echo 下降沿 → TIM3_CH2 捕获 (CC2 中断)
+ *   4. CaptureCallback 读 CCR2 - CCR1 = 脉宽(us)
  *   5. 距离 = 脉宽(us) / 58
  *
  * 来源: 通用 HC-SR04 驱动, 网上可下载的原始版本
@@ -42,9 +42,7 @@ void HCSR04_Init(void)
     /* Trig 初始为低电平 */
     HAL_GPIO_WritePin(HCSR04_TRIG_PORT, HCSR04_TRIG_PIN, GPIO_PIN_RESET);
 
-    /* 启动 TIM3 PWM Input 模式输入捕获中断
-     * 只启动 CH1, CH2 是 indirect 会被自动启动
-     */
+     /* 启动 TIM3 输入捕获中断 (CH1 + CH2 都需要手动启) */
     HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_1);
     HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_2);
 }
@@ -64,9 +62,10 @@ static void HCSR04_Trig(void)
 void HCSR04_OnCapture(uint32_t rise, uint32_t fall)
 {
     /*
-     * PWM Input 模式 + Reset Mode:
-     *   上升沿触发 Reset, 所以 rise 总是 0
-     *   下降沿时 CNT = 脉宽(us)
+     * 普通 IC + 中断方式:
+     *   CH1 (direct) 捕获上升沿 → rise = CNT1
+     *   CH2 (indirect) 捕获下降沿 → fall = CNT2
+     *   脉宽 = fall - rise
      */
     if (fall >= rise)
     {
