@@ -5,7 +5,7 @@
  *
  * 硬件连接:
  *   Trig — PB0 (GPIO 输出)
- *   Echo — PA6 (TIM3_CH1 输入捕获, PWM Input 模式)
+ *   Echo — PA6 (TIM3_CH1 输入捕获, 普通 IC + 中断)
  *   VCC  — 5V
  *   GND  — GND
  *
@@ -35,5 +35,6 @@ uint8_t HCSR04_IsMeasuring(void);
 
 /* 输入捕获中断回调 - 由 stm32f1xx_it.c 调用 */
 void HCSR04_OnCapture(uint32_t rise, uint32_t fall);
+
 
 #endif

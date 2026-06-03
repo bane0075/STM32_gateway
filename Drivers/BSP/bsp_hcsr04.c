@@ -109,3 +109,4 @@ uint8_t HCSR04_IsMeasuring(void)
 {
     return _capture_valid;
 }
+

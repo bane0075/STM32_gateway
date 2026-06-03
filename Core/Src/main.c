@@ -27,6 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "bsp_hcsr04.h"
+#include "bsp_oled.h"
 #include <stdio.h> // for printf and scanf
 /* USER CODE END Includes */
 
@@ -89,7 +90,8 @@ int main(void)
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
-  /* USER CODE BEGIN Init */
+  /* USER CODE BEGIN Init */ //不依赖具体外设的变量初始化
+
 
   /* USER CODE END Init */
 
@@ -109,30 +111,44 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   HCSR04_Init();
+  OLED_Init();
+  OLED_Clear();
+  OLED_Refresh();
+
+  /* 显示初始界面 */
+  OLED_ShowString(0, 0, "Gateway v1.0");
+  OLED_ShowString(0, 2, "Distance:");
+  OLED_Refresh();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      /* 中断方式测距: HCSR04_GetDistance() 内部发 Trig + 等中断回调 */
       float dist = HCSR04_GetDistance();
-      
-      if (dist > 0 && dist < 400.0f)
+
+      if (dist > 0.0f && dist >= 20.0f && dist <= 30.0f)
       {
           printf("Distance: %.2f cm\r\n", dist);
-          
-          if (dist < 20.0f)
-              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);  /* 亮: 近 */
-          else
-              HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);    /* 灭: 远 */
+          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
+
+          /* OLED 显示距离 */
+          OLED_ShowNum(10, 3, (uint32_t)(dist), 4);
+          OLED_ShowString(34, 3, "cm");
+          OLED_ShowString(0, 4, "Status: IN RANGE");
+          OLED_ShowString(0, 5, "LED: ON ");
       }
       else
       {
-          /* 超时或溢出: 保持上次状态 */
+          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+
+          OLED_ShowString(10, 3, "----");
+          OLED_ShowString(0, 4, "Status: OUT RANGE");
+          OLED_ShowString(0, 5, "LED: OFF");
       }
-      
-      HAL_Delay(100);
+      OLED_Refresh();
+
+      HAL_Delay(200);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

@@ -2,7 +2,7 @@
 
 ## 模块概述
 
-基于 STM32F103C8T6 的 HC-SR04 超声波测距驱动，采用**普通 Input Capture + 中断方式**，通过 TIM3 输入捕获测量 Echo 脉宽，计算距离。
+基于 STM32F103C8T6 的 HC-SR04 超声波测距驱动，采用**普通 Input Capture + 中断方式**，通过 TIM3 输入捕获测量 Echo 脉宽，计算距离。提供一站式报警 API `HCSR04_AlarmProcess()`，支持传入最小/最大报警距离。
 
 ---
 
@@ -23,9 +23,7 @@
 ┌─────────────────────────────────────────────────────┐
 │                    main.c                            │
 │  while(1) {                                         │
-│      float dist = HCSR04_GetDistance();  ← 调用驱动 │
-│      if (dist < 20) LED 亮;                         │
-│      printf("Distance: %.2f cm\r\n");               │
+│      HCSR04_AlarmProcess(20.0f, 30.0f);  ← 一站式   │
 │      HAL_Delay(100);                                │
 │  }                                                  │
 └──────────────────────┬──────────────────────────────┘
@@ -39,10 +37,12 @@
 │    ├─ HAL_TIM_IC_Start_IT(CH1)  ← 启动 CH1 中断    │
 │    └─ HAL_TIM_IC_Start_IT(CH2)  ← 启动 CH2 中断    │
 │                                                     │
-│  HCSR04_GetDistance()                               │
-│    ├─ HCSR04_Trig()  → PB0 输出 10μs 高电平        │
-│    ├─ while(_capture_valid == 0)  ← 等中断回调      │
-│    └─ return _pulse_width / 58.0f  → 距离 (cm)     │
+│  HCSR04_AlarmProcess(min_cm, max_cm)                │
+│    ├─ HCSR04_GetDistance() → 内部测距               │
+│    ├─ dist >= min_cm && dist <= max_cm?             │
+│    │  ├─ 是 → printf + LED亮                        │
+│    │  └─ 否 → 不printf + LED灭                      │
+│    └─ return                                         │
 │                                                     │
 │  HCSR04_OnCapture(rise, fall)  ← 中断回调设置标志   │
 └──────────────────────┬──────────────────────────────┘
@@ -120,6 +120,7 @@ HC-SR04 Echo (PA6)
 | `HCSR04_GetPulseWidth()` | 无 | `uint32_t` (μs) | 获取原始脉宽 |
 | `HCSR04_IsMeasuring()` | 无 | `uint8_t` | 1=正在测量，0=空闲 |
 | `HCSR04_OnCapture(rise, fall)` | rise, fall | 无 | 中断回调（内部调用，外部不要直接调） |
+| `HCSR04_AlarmProcess(min_cm, max_cm)` | min_cm, max_cm | 无 | 一站式报警：范围内打印+亮 LED，范围外不打印+灭 LED |
 
 ---
 
@@ -132,6 +133,8 @@ HC-SR04 Echo (PA6)
 | PWM Input 模式不稳定 | TIM3 Slave Mode Reset 在 F103 上行为异常 | 改用普通 IC + 中断方式 |
 | distance_test 用 TIM1 能用 | TIM1 (APB2) 和 TIM3 (APB1) 时钟树不同 | 确认定时器实际时钟频率 |
 | PC13 LED 状态不确定 | CubeMX 配成开漏+默认高，蓝 Pill 无外接上拉 | 改为推挽输出+默认低 |
+| 最大报警距离 `max_cm` 无效 | if 中硬编码 400.0f 上限 | 改为 `dist > 0.0f && dist >= min_cm && dist <= max_cm` |
+| main.c 传参笔误 `max=3` | `HCSR04_AlarmProcess(20.0f, 3.0f)` | 修正为 `(20.0f, 30.0f)` |
 
 ---
 

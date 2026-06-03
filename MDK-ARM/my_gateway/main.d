@@ -37,4 +37,6 @@ my_gateway\main.o: ../Core/Inc/tim.h
 my_gateway\main.o: ../Core/Inc/usart.h
 my_gateway\main.o: ../Core/Inc/gpio.h
 my_gateway\main.o: ../Drivers/BSP/bsp_hcsr04.h
+my_gateway\main.o: ../Drivers/BSP/bsp_oled.h
+my_gateway\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 my_gateway\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
