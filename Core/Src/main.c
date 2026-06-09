@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "cmsis_os.h"
 #include "adc.h"
 #include "i2c.h"
 #include "tim.h"
@@ -54,6 +55,7 @@
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
+void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
 /* USER CODE END PFP */
 
@@ -90,7 +92,7 @@ int main(void)
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
-  /* USER CODE BEGIN Init */ //不依赖具体外设的变量初始化
+  /* USER CODE BEGIN Init */
 
 
   /* USER CODE END Init */
@@ -109,6 +111,7 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_USART1_UART_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   HCSR04_Init();
   OLED_Init();
@@ -117,38 +120,22 @@ int main(void)
 
   /* 显示初始界面 */
   OLED_ShowString(0, 0, "Gateway v1.0");
-  OLED_ShowString(0, 2, "Distance:");
   OLED_Refresh();
   /* USER CODE END 2 */
+
+  /* Call init function for freertos objects (in cmsis_os2.c) */
+  MX_FREERTOS_Init();
+
+  /* Start scheduler */
+  osKernelStart();
+
+  /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      float dist = HCSR04_GetDistance();
-
-      if (dist > 0.0f && dist >= 20.0f && dist <= 30.0f)
-      {
-          printf("Distance: %.2f cm\r\n", dist);
-          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
-
-          /* OLED 显示距离 */
-          OLED_ShowNum(10, 3, (uint32_t)(dist), 4);
-          OLED_ShowString(34, 3, "cm");
-          OLED_ShowString(0, 4, "Status: IN RANGE");
-          OLED_ShowString(0, 5, "LED: ON ");
-      }
-      else
-      {
-          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
-
-          OLED_ShowString(10, 3, "----");
-          OLED_ShowString(0, 4, "Status: OUT RANGE");
-          OLED_ShowString(0, 5, "LED: OFF");
-      }
-      OLED_Refresh();
-
-      HAL_Delay(200);
+    /* FreeRTOS 调度器运行中, 此循环不会执行到 */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -205,6 +192,28 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 
 /* USER CODE END 4 */
+
+/**
+  * @brief  Period elapsed callback in non blocking mode
+  * @note   This function is called  when TIM1 interrupt took place, inside
+  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+  * a global variable "uwTick" used as application time base.
+  * @param  htim : TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  /* USER CODE BEGIN Callback 0 */
+
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM1)
+  {
+    HAL_IncTick();
+  }
+  /* USER CODE BEGIN Callback 1 */
+
+  /* USER CODE END Callback 1 */
+}
 
 /**
   * @brief  This function is executed in case of error occurrence.

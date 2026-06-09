@@ -1,6 +1,6 @@
 # STM32 边缘工业网关 (my_gateway)
 
-基于 STM32F103C8T6、FreeRTOS 的边缘工业网关，具备 OLED 显示、HC-SR04 超声波测距、光敏电阻采集、蜂鸣器报警、编码器调阈值、Modbus RTU 采集、ESP32 MQTT 上报及断网数据缓存与手动补传功能。
+基于 STM32F103C8T6、FreeRTOS 的边缘工业网关，具备 OLED 显示、HC-SR04 超声波测距、蜂鸣器报警、编码器调节、Modbus RTU (SHT30) 温湿度采集、光敏电阻采集等功能。
 
 ---
 
@@ -47,24 +47,31 @@
 
 | 物料 | 型号/规格 | 用途 |
 |:---|:---|:---|
-| 主控开发板 | STM32F103C8T6 (最小系统板) | 运行 FreeRTOS 和所有业务代码 |
+| 主控开发板 | STM32F103C8T6 (最小系统板) | 运行所有业务代码 |
 | 显示屏 | 0.96 寸 I2C OLED (SSD1306, 128x64) | 显示传感器数据、阈值和状态 |
-| Wi-Fi 模块 | ESP32 DevKit (AT 固件) | MQTT 联网通信 |
 | 超声波模块 | HC-SR04 | 测距（PA6 TIM3_CH1 中断方式） |
+| 旋转编码器 | EC11 (带按键) | 调节参数（TIM2 Encoder Mode） |
+| 有源蜂鸣器 | — | 报警输出（PB3） |
+| Wi-Fi 模块 | ESP32 / ESP8266 (AT 固件) | MQTT 联网通信 |
+| 温湿度模块 | DHT11 | 温湿度采集 |
+| 六轴模块 | MPU-6050 | 姿态检测（I2C） |
+| 备用 OLED | 1.3 寸 OLED (SH1106) | 备用显示（需确认接口 SPI/I2C） |
+| 红外接收头 | — | 红外遥控解码 |
+| 继电器模块 | 5V 2 路继电器 | 开关控制 |
 | 光敏电阻模块 | — | 光照检测（DO + AO） |
-| 有源蜂鸣器 | — | 超阈值报警（PB3） |
-| 旋转编码器 | EC11 (带按键) | 调节报警阈值 |
-| RS485 收发器 | SP3485 | TTL ↔ RS485 电平转换（快递中） |
-| 温湿度传感器 | 恒智微鑫 HZ8706-485 或类似 | Modbus RTU 从机（快递中） |
-| SPI Flash | W25Q64 | 8MB 容量，后 4MB 用于断网缓存（快递中） |
+| RS485 收发器 | SP3485 | TTL ↔ RS485 电平转换 |
+| SPI Flash | W25Q64 | 8MB 容量，后 4MB 用于断网缓存 |
+| 温湿度传感器 | 恒智微鑫 HZ8706-485 或类似 | Modbus RTU 从机 |
 | 调试器 | ST-Link V2 | 程序下载与调试 |
-| 120Ω 电阻 | — | RS485 终端电阻（快递中） |
+| 120Ω 电阻 | — | RS485 终端电阻 |
 
 ### 引脚分配
 
 | 外设 | 引脚 | 说明 |
 |:---|:---|:---|
-| USART1 (调试/ESP32) | PA9(TX), PA10(RX) | 115200-8-N-1（当前注释，用 LED 测试） |
+| USART1 (printf/ESP32) | PA9(TX), PA10(RX) | 115200-8-N-1，printf 输出 |
+| USART2 (RS485/Modbus) | PA2(TX), PA3(RX) | 9600-8-E-1，Modbus RTU |
+| RS485_DIR | PB1 | GPIO 推挽输出，H=发 L=收 |
 | I2C1 (OLED) | PB6(SCL), PB7(SDA) | 100kHz |
 | TIM2 (编码器) | PA0(CH1), PA1(CH2) | Encoder Mode |
 | TIM3 (HC-SR04) | PA6(CH1/Echo), PB0(Trig) | Input Capture + 中断，PSC=71, 1MHz(1 tick=1μs) |
@@ -79,25 +86,27 @@
 
 ## 软件架构
 
-### FreeRTOS 任务设计
+### FreeRTOS 任务设计 (当前已实现)
 
-| 任务 | 优先级 | 栈 (words) | 职责 |
-|:---|:---:|:---|:---|
-| **SensorTask** | Normal | 256 | HC-SR04 测距 + 光敏电阻 ADC 采集 + Modbus 采集 |
-| **MQTTTask** | Normal | 512 | MQTT 报文构建 + 联网上报 + 离线缓存 + 补传 |
-| **ATTask** | Normal | 512 | ESP32 初始化 + 心跳检测 + 断线处理 |
-| **EncoderTask** | Normal | 256 | 编码器读取 + 报警阈值调节 |
-| **DisplayTask** | Normal | 256 | OLED 显示刷新 + 蜂鸣器报警控制 |
+| 任务 | 优先级 | 栈 (words) | 职责 | 周期 |
+|:---|:---:|:---|:---|:---:|
+| **SensorTask** | Normal | 256 | HC-SR04 测距 + Modbus 温湿度采集 + printf 输出 | 2000ms |
+| **DisplayTask** | Normal | 256 | 读取共享全局变量 → OLED 全屏刷新 | 500ms |
 
-### 任务间通信
+### 任务间通信 (当前)
 
-| 通信路径 | 机制 | 用途 |
-|:---|:---|:---|
-| SensorTask → MQTTTask | `data_queue` (长度1，覆盖写入) | 传递传感器数据 |
-| SensorTask → DisplayTask | `display_queue` (长度1) | 通知 OLED 更新 |
-| EncoderTask → DisplayTask | `threshold_queue` (长度1) | 阈值变化通知 |
-| MQTTTask ↔ ATTask | `uart1_mutex` 互斥锁 | 保护 ESP32 串口 |
-| 全局 | `g_mqtt_connected` 标志 | 网络状态判断 |
+| 通信方式 | 说明 |
+|:---|:---|
+| **全局变量** | g_distance / g_temp_raw / g_humid_raw / g_modbus_ok |
+| **volatile 关键字** | 确保任务间可见性 |
+| 将来可升级为 Queue |
+
+### 预留任务 (待开发)
+
+| 任务 | 用途 |
+|:---|:---|
+| **EncoderTask** | 编码器阈值调节 |
+| **ATTask / MQTTTask** | ESP32 联网 + MQTT 上报 |
 
 ---
 
@@ -124,16 +133,15 @@
 ### 2. OLED 显示 (SSD1306, I2C)
 
 - **I2C 驱动**：基于 HAL 库 I2C1, 100kHz, 7位地址 0x3C。
-- **显示内容**：距离 / 光照 / 温湿度 / 报警阈值 / 在线状态 / 运行时间。
-- **按需刷新**：仅数据变化时重绘对应区域。
-- 状态：**暂未实现**
+- **显示内容**：距离 / 温湿度 / 标题。
+- **驱动状态**：✅ **已完成，DisplayTask 中每 500ms 刷新**
+- **显示内容**：由 DisplayTask 从共享全局变量读取数据，每 500ms 全屏刷新
 
-### 3. 编码器阈值调节 (TIM2 Encoder Mode)
+### 3. 编码器 (TIM2 Encoder Mode)
 
-- **硬件编码器接口**：TIM2 配置为 Encoder Mode，自动计数 EC11 旋转脉冲。
-- **方向检测**：通过计数器增减判断旋转方向。
-- **按键功能**：EC11 按键切换调节目标（距离阈值 / 光照阈值 / 温度阈值）。
-- 状态：**暂未实现**
+- **硬件编码器接口**：TIM2 配置为 Encoder Mode。
+- **当前功能**：初始化 + 读取计数 + 复位。
+- **状态**：✅ **已完成，驱动调通，应用逻辑待接入**
 
 ### 4. ESP32 通信 (USART1 AT 指令)
 
@@ -169,14 +177,19 @@
 - **模拟输入 AO**：PA4 ADC1_IN4，读取光照强度原始值。
 - 状态：**暂未实现**
 
-### 8. Modbus RTU 协议栈 (快递到手后实现，参考 old_gateway/model/modbus.c)
+### 8. Modbus RTU 协议栈 (SHT30 温湿度传感器)
 
-- **CRC16 校验**：按位计算法和查表法。
+- **硬件**：USART2 (9600-8-E-1) + SP3485 RS485 收发器 + SHT30 Modbus 从机
+- **CRC16 校验**：查表法 + 按位循环法（两套实现）。
 - **03 功能码帧构建**：地址 + 功能码 + 寄存器 + CRC（低字节在前）。
-- **手动逐字节轮询接收**：发送完切接收模式，检测 RXNE 直接读 DR。
+- **手动轮询接收**：发送完切接收模式，轮询 RXNE 直接读 DR，Modbus_Transceive 中关 USART2 中断防止 ISR 抢走数据。
 - **双重超时保护**：帧间隔 50ms，绝对超时 800ms。
-- **数据解析**：温度寄存器 `0x0001`，湿度寄存器 `0x0002`，值 ÷10 = 实际值。
-- 状态：**快递中**
+- **数据解析**：寄存器 0x0000=湿度，0x0001=温度，值 ÷10 = 实际值。
+- **PC13 LED**：距离 20~30cm 时点亮，否则熄灭。
+- 状态：**✅ 已完成，SensorTask 中每 2 秒采集一次**
+- 驱动文件：`Drivers/Modbus/modbus.c/h`
+- 传感器型号：SHT30 转 RS485 Modbus 模块，地址 0x01
+- 已知特性：电容式湿度传感器恢复缓慢为正常物理现象
 
 ### 9. SPI Flash 断网缓存 (快递到手后实现，参考 old_gateway/SPI_Flash)
 
@@ -210,7 +223,9 @@
 
 | 待配 | 外设 | 说明 |
 |:---:|:---|:---|
-| ⬜ | USART2 | RS485 到手后配置 |
+| ✅ | USART2 | RS485 Modbus (9600-8-E-1) |
+| ⬜ | FREERTOS | CMSIS_V1，2 个任务 |
+| ✅ | SYS | Timebase Source = TIM1 |
 | ⬜ | SPI1 | W25Q64 Flash（快递到后配） |
 
 ---
@@ -222,7 +237,8 @@ my_gateway/
 ├── Core/
 │   ├── Inc/               (HAL 配置头文件)
 │   └── Src/
-│       ├── main.c         (主程序 + HC-SR04 测距调用)
+│       ├── main.c         (主程序: 外设初始化 + 启动调度器)
+│       ├── freertos.c     (FreeRTOS 任务: SensorTask + DisplayTask)
 │       ├── gpio.c         (GPIO 初始化)
 │       ├── tim.c          (TIM2 编码器 + TIM3 输入捕获)
 │       ├── i2c.c          (I2C1 OLED)
@@ -264,22 +280,21 @@ my_gateway/
 
 | 模块 | 状态 | 说明 |
 |:---|:---:|:---|
-| CubeMX 工程搭建 | ✅ 已完成 | STM32F103C8T6 + TIM2/3 + I2C1 + USART1 |
-| bsp_oled | ⬜ 未开始 | |
-| bsp_hcsr04 | ✅ 已完成 | 中断方式测距 + HCSR04_AlarmProcess 一站式报警 API |
-| bsp_encoder | ⬜ 未开始 | |
-| bsp_buzzer | ⬜ 未开始 | |
+| CubeMX 工程搭建 | ✅ 已完成 | F103 + TIM2/3 + I2C1 + USART1/2 + FreeRTOS |
+| bsp_oled | ✅ 已完成 | SSD1306 I2C 驱动，DisplayTask 中调用 |
+| bsp_hcsr04 | ✅ 已完成 | 中断方式测距，SensorTask 中调用 |
+| bsp_encoder | ✅ 已完成 | TIM2 Encoder Mode 驱动 |
+| bsp_buzzer | ✅ 已完成 | GPIO 宏定义 |
 | bsp_delay | ✅ 已完成 | 空循环延时 |
-| bsp_flash | 📦 快递中 | |
+| bsp_flash | ⏳ 待接线 | W25Q64 |
+| modbus 驱动 | ✅ 已完成 | SHT30 温湿度，USART2 + SP3485 |
 | esp_at | ⬜ 未开始 | |
 | mqtt 协议栈 | ⬜ 未开始 | |
 | command 环形缓冲区 | ⬜ 未开始 | |
-| flash_cache | 📦 快递中 | |
-| task_sensor | ⬜ 未开始 | |
-| task_mqtt | ⬜ 未开始 | |
-| task_at | ⬜ 未开始 | |
-| task_encoder | ⬜ 未开始 | |
-| task_display | ⬜ 未开始 | |
+| flash_cache | ⬜ 未开始 | |
+| FreeRTOS (2 任务) | ✅ 已完成 | SensorTask + DisplayTask |
+| EncoderTask | ⬜ 未开始 | |
+| ATTask / MQTTTask | ⬜ 未开始 | |
 
 ---
 
@@ -294,6 +309,9 @@ my_gateway/
 | 2026-06-01 | PC13 LED 状态不确定 | CubeMX 配成开漏 + 默认高，蓝 Pill 无外接上拉 | 改为推挽输出 + 默认低 |
 | 2026-06-02 | 最大报警距离 `max_cm` 无效 | if 条件中硬编码 `400.0f` 上限，与传入参数无关 | 改为 `dist > 0.0f && dist >= min_cm && dist <= max_cm` |
 | 2026-06-02 | main.c 传参笔误 | `HCSR04_AlarmProcess(20.0f, 3.0f)`，max=3 明显错误 | 修正为 `HCSR04_AlarmProcess(20.0f, 30.0f)` |
+| 2026-06-09 | USART2 轮询 RXNE 读不到数据 | CubeMX 默认开了 USART2 中断，ISR 抢走数据 | Modbus_Transceive 中关中断收发 |
+| 2026-06-09 | Modbus 湿度一直为 0 | 寄存器地址不对，传感器 0x0000=湿度，0x0001=温度 | 修改寄存器起始地址和解析顺序 |
+| 2026-06-09 | FreeRTOS 启动后任务不运行 | Heap 大小仅 3072，不足 | configTOTAL_HEAP_SIZE 改为 6144 |
 
 ---
 
