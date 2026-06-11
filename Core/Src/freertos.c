@@ -144,22 +144,22 @@ void StartDefaultTask(void const * argument)
   /* Infinite loop */
   for(;;)
   {
-    /* ---- HC-SR04 测距 ---- */
-    g_distance = HCSR04_GetDistance();
-
-    if (g_distance > 0.0f && g_distance >= 2.0f && g_distance <= 400.0f)
-    {
-      printf("Distance: %.2f cm\r\n", g_distance);
-
-      if (g_distance >= 20.0f && g_distance <= 30.0f)
-      {
-        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);  /* 亮 LED */
-      }
-      else
-      {
-        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);    /* 灭 LED */
-      }
-    }
+//    /* ---- [注释保留] HC-SR04 测距 ---- */
+//    g_distance = HCSR04_GetDistance();
+//
+//    if (g_distance > 0.0f && g_distance >= 2.0f && g_distance <= 400.0f)
+//    {
+//      printf("Distance: %.2f cm\r\n", g_distance);
+//
+//      if (g_distance >= 20.0f && g_distance <= 30.0f)
+//      {
+//        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);  /* 亮 LED */
+//      }
+//      else
+//      {
+//        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);    /* 灭 LED */
+//      }
+//    }
 
     /* ---- Modbus 温湿度采集 ---- */
     g_modbus_ok = Modbus_Get_TempHumid(&temp_raw, &humid_raw);
@@ -248,3 +248,4 @@ void StartDisplayTask(void const * argument)
 /* USER CODE BEGIN Application */
 
 /* USER CODE END Application */
+
