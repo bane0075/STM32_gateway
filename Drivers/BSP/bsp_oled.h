@@ -19,6 +19,7 @@
 #define __BSP_OLED_H
 
 #include "main.h"
+#include "i2c.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -30,8 +31,6 @@
 #define OLED_I2C_ADDR   0x78
 #define OLED_CTRL_CMD   0x00
 #define OLED_CTRL_DATA  0x40
-
-extern I2C_HandleTypeDef hi2c1;
 
 void OLED_Init(void);
 void OLED_Clear(void);

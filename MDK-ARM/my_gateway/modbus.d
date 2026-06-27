@@ -1,5 +1,6 @@
 my_gateway\modbus.o: ..\Drivers\Modbus\modbus.c
 my_gateway\modbus.o: ..\Drivers\Modbus\modbus.h
+my_gateway\modbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 my_gateway\modbus.o: ../Core/Inc/main.h
 my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
 my_gateway\modbus.o: ../Core/Inc/stm32f1xx_hal_conf.h
@@ -8,7 +9,6 @@ my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h
 my_gateway\modbus.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h
 my_gateway\modbus.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h
 my_gateway\modbus.o: ../Drivers/CMSIS/Include/core_cm3.h
-my_gateway\modbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 my_gateway\modbus.o: ../Drivers/CMSIS/Include/cmsis_version.h
 my_gateway\modbus.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
 my_gateway\modbus.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
@@ -32,5 +32,4 @@ my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 my_gateway\modbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-my_gateway\modbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 my_gateway\modbus.o: ../Core/Inc/usart.h

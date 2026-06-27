@@ -1,4 +1,4 @@
-my_gateway\freertos.o: ../Core/Src/freertos.c
+my_gateway\freertos.o: ..\Core\Src\freertos.c
 my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 my_gateway\freertos.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
 my_gateway\freertos.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
@@ -44,8 +44,6 @@ my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers
 my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
 my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
-my_gateway\freertos.o: ../Drivers/BSP/bsp_hcsr04.h
-my_gateway\freertos.o: ../Drivers/BSP/bsp_oled.h
-my_gateway\freertos.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-my_gateway\freertos.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
-my_gateway\freertos.o: ../Drivers/Modbus/modbus.h
+my_gateway\freertos.o: ../Middlewares/App/app_sensor.h
+my_gateway\freertos.o: ../Middlewares/App/app_menu.h
+my_gateway\freertos.o: ../Middlewares/App/app_display.h

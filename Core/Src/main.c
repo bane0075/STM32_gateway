@@ -27,7 +27,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "bsp_hcsr04.h"
 #include "bsp_oled.h"
 #include <stdio.h> // for printf and scanf
 /* USER CODE END Includes */
@@ -108,19 +107,14 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_TIM2_Init();
-  MX_TIM3_Init();
   MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  HCSR04_Init();
   OLED_Init();
   OLED_Clear();
   OLED_Refresh();
 
-  /* 显示初始界面 */
-  OLED_ShowString(0, 0, "Gateway v1.0");
-  OLED_Refresh();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

@@ -15,9 +15,7 @@
  *
  * ===== 使用说明 =====
  * 1. 确保 CubeMX 已配置好 USART2 (9600, Even parity) 和 RS485_DIR(PB1, GPIO_OUTPUT)
- * 2. 在 main.c 的 USER CODE Includes 中: #include "modbus.h"
- * 3. 在 main.c 的 USER CODE 2 中调用 Modbus_Init()
- * 4. 在 while(1) 中调用 Modbus_Get_TempHumid() 即可读取
+ * 2. 调用 Modbus_Get_TempHumid() / Modbus_Get_Light() 读取传感器
  *
  * 如果传感器地址或寄存器不同，修改下方宏定义即可
  */
@@ -25,18 +23,18 @@
 #ifndef __MODBUS_H
 #define __MODBUS_H
 
-#include "main.h"
-#include <string.h>
-#include <stdio.h>
+#include <stdint.h>
+#include "main.h"       /* GPIO_PIN_SET/RESET, RS485_DIR 引脚宏 */
+
 
 /* ============================================================
  * 用户需根据实际传感器修改的参数
  * ============================================================ */
-
 /* 从机地址 */
 #define MODBUS_SLAVE_ADDR    0x01
 
 /* 读取的起始寄存器地址 (高字节在前) */
+/* 0x0001 = 温度, 0x0002 = 湿度 (SHT30 转 Modbus) */
 #define MODBUS_REG_START_H   0x00
 #define MODBUS_REG_START_L   0x00
 
@@ -80,5 +78,8 @@ int Modbus_Get_TempHumid(uint16_t *temp_raw, uint16_t *humid_raw);
  */
 uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
                           uint8_t *rx_buf, uint8_t rx_max);
+
+void Modbus_ScanAddr(const uint8_t *addr_list, uint8_t count,
+                     uint16_t reg_start, uint8_t reg_num);
 
 #endif /* __MODBUS_H */

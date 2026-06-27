@@ -22,7 +22,6 @@
 #define __BSP_ENCODER_H
 
 #include "main.h"
-#include <stdio.h>
 
 #define ENCODER_TIM          TIM2
 

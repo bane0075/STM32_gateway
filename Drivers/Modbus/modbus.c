@@ -18,7 +18,7 @@
  */
 
 #include "modbus.h"
-
+#include <string.h>
 /* huart2 在 usart.c 中定义, 通过 usart.h 引用 */
 #include "usart.h"
 
@@ -154,10 +154,18 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
     /* 清空接收缓冲区 */
     memset(rx_buf, 0, rx_max);
 
+    /* 清除 USART2 可能的 ORE/残留 RXNE 标志 */
+    {
+        volatile uint32_t _tmp;
+        _tmp = huart2.Instance->SR;
+        _tmp = huart2.Instance->DR;
+        (void)_tmp;
+    }
+
     /* 切换为发送模式 → 发送问询帧 */
     RS485_TX();
     HAL_UART_Transmit(&huart2, tx_buf, tx_len, 1000);
-    HAL_Delay(1);           /* 等发送完成 */
+    HAL_Delay(1);            /* 等发送完成 */
     RS485_RX();             /* 切换为接收模式 */
 
     /* 等待接收数据 */
@@ -173,7 +181,7 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
             if (count < rx_max)
             {
                 rx_buf[count++] = ch;
-                last_byte_time = HAL_GetTick();     /* 更新最后字节时间 */
+                last_byte_time = HAL_GetTick();
             }
         }
 
@@ -251,6 +259,7 @@ int Modbus_Get_TempHumid(uint16_t *temp_raw, uint16_t *humid_raw)
     if (rx[len - 2] != (crc_recalc & 0xFF) ||
         rx[len - 1] != ((crc_recalc >> 8) & 0xFF))
     {
+
         return 0;           /* CRC 错误 */
     }
 
@@ -263,11 +272,13 @@ int Modbus_Get_TempHumid(uint16_t *temp_raw, uint16_t *humid_raw)
     }
 
     /* ---- 解析温湿度 ---- */
-    /* rx[3]<<8|rx[4] = 湿度 (寄存器 0x0000) */
+    // 第一个寄存器(0x0000) → 湿度
     *humid_raw = (uint16_t)((rx[3] << 8) | rx[4]);
-    /* rx[5]<<8|rx[6] = 温度 (寄存器 0x0001) */
+    // 第二个寄存器(0x0001) → 温度
     *temp_raw  = (uint16_t)((rx[5] << 8) | rx[6]);
-
 
     return 1;      /* 成功 */
 }
+
+
+

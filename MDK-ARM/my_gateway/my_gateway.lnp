@@ -28,10 +28,10 @@
 "my_gateway\stm32f1xx_hal_uart.o"
 "my_gateway\system_stm32f1xx.o"
 "my_gateway\bsp_encoder.o"
-"my_gateway\bsp_hcsr04.o"
 "my_gateway\bsp_oled.o"
 "my_gateway\bsp_delay.o"
 "my_gateway\modbus.o"
+"my_gateway\bsp_buzzer.o"
 "my_gateway\croutine.o"
 "my_gateway\event_groups.o"
 "my_gateway\list.o"
@@ -42,6 +42,11 @@
 "my_gateway\cmsis_os.o"
 "my_gateway\heap_4.o"
 "my_gateway\port.o"
+"my_gateway\app_alert.o"
+"my_gateway\app_threshold.o"
+"my_gateway\app_display.o"
+"my_gateway\app_sensor.o"
+"my_gateway\app_menu.o"
 --library_type=microlib --strict --scatter "my_gateway\my_gateway.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
