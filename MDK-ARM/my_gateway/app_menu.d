@@ -50,3 +50,4 @@ my_gateway\app_menu.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers
 my_gateway\app_menu.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
 my_gateway\app_menu.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 my_gateway\app_menu.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
+my_gateway\app_menu.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

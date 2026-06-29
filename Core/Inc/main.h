@@ -57,8 +57,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define ENC_BTN_Pin GPIO_PIN_0
-#define ENC_BTN_GPIO_Port GPIOB
+#define ENC_BTN_Pin GPIO_PIN_14
+#define ENC_BTN_GPIO_Port GPIOC
 #define RS485_DIR_Pin GPIO_PIN_1
 #define RS485_DIR_GPIO_Port GPIOB
 #define Buzzer_Pin GPIO_PIN_3

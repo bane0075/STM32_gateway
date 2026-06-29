@@ -48,7 +48,7 @@
 /* USER CODE BEGIN Variables */
 /* 全局变量已迁移到各模块:
  *   g_temp_raw, g_humid_raw, g_sensor_ok, g_diag_*  → app_sensor.c
- *   g_menu_active, g_menu_index                      → app_menu.c
+ *   g_menu_state, g_menu_item, g_menu_sub              → app_menu.c
  *   g_alarm_active, g_alarm_mode                     → app_alert.c
  *   g_thresh_*, g_hysteresis_*                       → app_threshold.c
  *   g_disp_*                                         → app_display.c

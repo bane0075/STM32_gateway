@@ -1,10 +1,18 @@
 /*
  * app_menu.h
  *
- * 菜单应用层 — 菜单状态管理 + 编码器交互
+ * 菜单应用层 — 三级菜单状态机 + 编码器交互
+ *
+ * 菜单层级:
+ *   Level 0: 监控模式 (正常显示)
+ *   Level 1: 检测项列表 (旋转滚动, 按键选中)
+ *   Level 2: 阈值子项列表 (大阈值/小阈值, 按键选中)
+ *   Level 3: 阈值修改 (旋转调值, 按键确认)
+ *   Level 4: 阈值摘要 (自动5秒后回监控模式)
  *
  * 提供:
- *   g_menu_active / g_menu_index 的 extern 声明
+ *   g_menu_state / g_menu_item / g_menu_sub / g_menu_scroll 的 extern 声明
+ *   Menu_Init()       — 初始化
  *   MenuTask_Run()    — 编码器任务主循环 (在 freertos.c 中调用)
  */
 
@@ -13,14 +21,38 @@
 
 #include <stdint.h>
 
-/* 菜单状态 (定义在 app_menu.c, EncoderTask 写, DisplayTask 读) */
-extern volatile uint8_t g_menu_active;  /* 0=正常显示, 1=菜单显示 */
-extern volatile uint8_t g_menu_index;   /* 当前菜单项索引 */
+/* ---- 菜单层级定义 ---- */
 
-/* 编码器任务主循环体 (在 FreeRTOS 任务中调用) */
-void MenuTask_Run(void);
+/* 菜单状态 (Level 0~4) */
+#define MENU_STATE_MONITOR   0  /* 监控模式 */
+#define MENU_STATE_LIST      1  /* 检测项列表 */
+#define MENU_STATE_SUB       2  /* 大/小阈值子项选择 */
+#define MENU_STATE_EDIT      3  /* 阈值修改 */
+#define MENU_STATE_SUMMARY   4  /* 阈值摘要(5秒后回监控) */
 
-/* 编码器按键长按处理后的回调 (内部使用, 由 MenuTask_Run 调用) */
+/* 检测项索引 (g_menu_item) */
+#define MENU_ITEM_TEMP       0  /* 温度 */
+#define MENU_ITEM_HUMID      1  /* 湿度 */
+#define MENU_ITEM_ALARM      2  /* 报警延时 */
+#define MENU_ITEM_BUZZER     3  /* 蜂鸣时长 */
+#define MENU_ITEM_COUNT      4  /* 检测项总数 */
+
+/* 阈值子项索引 (g_menu_sub) */
+#define MENU_SUB_HIGH        0  /* 大阈值(高阈值) */
+#define MENU_SUB_LOW         1  /* 小阈值(低阈值) */
+#define MENU_SUB_HYSTERESIS   2  /* 回差(仅温湿度有) */
+#define MENU_SUB_COUNT_MAX    3  /* 子项最大数 */
+
+/* ---- 全局变量 (app_menu.c 定义, DisplayTask 读) ---- */
+
+extern volatile uint8_t g_menu_state;   /* 当前菜单层级 (0~4) */
+extern volatile uint8_t g_menu_item;    /* 当前检测项 (0~3) */
+extern volatile uint8_t g_menu_sub;     /* 当前子项 (0~2) */
+extern volatile int16_t g_menu_scroll;  /* 列表滚动偏移(显示用) */
+
+/* ---- 函数 ---- */
+
 void Menu_Init(void);
+void MenuTask_Run(void);
 
 #endif

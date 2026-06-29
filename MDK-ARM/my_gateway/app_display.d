@@ -1,6 +1,7 @@
 my_gateway\app_display.o: ..\Middlewares\App\app_display.c
 my_gateway\app_display.o: ..\Middlewares\App\app_display.h
 my_gateway\app_display.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+my_gateway\app_display.o: ..\Middlewares\App\app_menu.h
 my_gateway\app_display.o: ../Drivers/BSP/bsp_oled.h
 my_gateway\app_display.o: ../Core/Inc/main.h
 my_gateway\app_display.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
@@ -36,6 +37,5 @@ my_gateway\app_display.o: ../Core/Inc/i2c.h
 my_gateway\app_display.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 my_gateway\app_display.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 my_gateway\app_display.o: ..\Middlewares\App\app_sensor.h
-my_gateway\app_display.o: ..\Middlewares\App\app_menu.h
 my_gateway\app_display.o: ..\Middlewares\App\app_threshold.h
 my_gateway\app_display.o: ..\Middlewares\App\app_alert.h

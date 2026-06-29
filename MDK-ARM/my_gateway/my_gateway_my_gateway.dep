@@ -1,8 +1,8 @@
 Dependencies for Project 'my_gateway', Target 'my_gateway': (DO NOT MODIFY !)
 CompilerVersion: 5060960::V5.06 update 7 (build 960)::.\ARMCC
-F (startup_stm32f103xb.s)(0x6A3FE69B)(--cpu Cortex-M3 -g --apcs=interwork --pd "__MICROLIB SETA 1" -I ../Drivers/CMSIS/Include-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include--pd "__UVISION_VERSION SETA 536" --pd "_RTE_ SETA 1" --pd "STM32F10X_MD SETA 1" --pd "_RTE_ SETA 1"--list startup_stm32f103xb.lst --xref -o my_gateway\startup_stm32f103xb.o --depend my_gateway\startup_stm32f103xb.d)
+F (startup_stm32f103xb.s)(0x6A422A1E)(--cpu Cortex-M3 -g --apcs=interwork --pd "__MICROLIB SETA 1" -I ../Drivers/CMSIS/Include-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include--pd "__UVISION_VERSION SETA 536" --pd "_RTE_ SETA 1" --pd "STM32F10X_MD SETA 1" --pd "_RTE_ SETA 1"--list startup_stm32f103xb.lst --xref -o my_gateway\startup_stm32f103xb.o --depend my_gateway\startup_stm32f103xb.d)
 F (../Core/Src/main.c)(0x6A3F847B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\main.o --omf_browse my_gateway\main.crf --depend my_gateway\main.d)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -54,9 +54,9 @@ I (../Core/Inc/gpio.h)(0x6A1D476F)
 I (../Drivers/BSP/bsp_oled.h)(0x6A3F847B)
 I (D:\Keil_v5\ARM\ARMCC\include\string.h)(0x6025237E)
 I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x60252374)
-F (../Core/Src/gpio.c)(0x6A3F847B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\gpio.o --omf_browse my_gateway\gpio.crf --depend my_gateway\gpio.d)
+F (../Core/Src/gpio.c)(0x6A421CCE)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\gpio.o --omf_browse my_gateway\gpio.crf --depend my_gateway\gpio.d)
 I (../Core/Inc/gpio.h)(0x6A1D476F)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -86,7 +86,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_spi.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
-F (..\Core\Src\freertos.c)(0x6A3FE698)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\freertos.o --omf_browse my_gateway\freertos.crf --depend my_gateway\freertos.d)
+F (..\Core\Src\freertos.c)(0x6A422543)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\freertos.o --omf_browse my_gateway\freertos.crf --depend my_gateway\freertos.d)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6A029947)
 I (D:\Keil_v5\ARM\ARMCC\include\stddef.h)(0x6025237E)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
@@ -98,7 +98,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3/portmacro.h)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/task.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/list.h)(0x6A029947)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -132,11 +132,11 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6A029947)
 I (../Middlewares/App/app_sensor.h)(0x6A3FE72F)
-I (../Middlewares/App/app_menu.h)(0x6A3FE72F)
-I (../Middlewares/App/app_display.h)(0x6A3FE771)
+I (../Middlewares/App/app_menu.h)(0x6A422BB8)
+I (../Middlewares/App/app_display.h)(0x6A4228E1)
 F (../Core/Src/i2c.c)(0x6A1D6F12)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\i2c.o --omf_browse my_gateway\i2c.crf --depend my_gateway\i2c.d)
 I (../Core/Inc/i2c.h)(0x6A1D6F12)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -168,7 +168,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 F (../Core/Src/spi.c)(0x6A2A9207)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\spi.o --omf_browse my_gateway\spi.crf --depend my_gateway\spi.d)
 I (../Core/Inc/spi.h)(0x6A2A9207)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -198,9 +198,9 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_spi.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
-F (../Core/Src/tim.c)(0x6A3F847B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\tim.o --omf_browse my_gateway\tim.crf --depend my_gateway\tim.d)
+F (../Core/Src/tim.c)(0x6A422A1C)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\tim.o --omf_browse my_gateway\tim.crf --depend my_gateway\tim.d)
 I (../Core/Inc/tim.h)(0x6A3F847B)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -232,7 +232,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 F (../Core/Src/usart.c)(0x6A3F7C40)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\usart.o --omf_browse my_gateway\usart.crf --depend my_gateway\usart.d)
 I (../Core/Inc/usart.h)(0x6A278116)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -263,7 +263,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 F (../Core/Src/stm32f1xx_it.c)(0x6A3F847B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\stm32f1xx_it.o --omf_browse my_gateway\stm32f1xx_it.crf --depend my_gateway\stm32f1xx_it.d)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -295,7 +295,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_it.h)(0x6A3F847B)
 F (../Core/Src/stm32f1xx_hal_msp.c)(0x6A2BC05D)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\stm32f1xx_hal_msp.o --omf_browse my_gateway\stm32f1xx_hal_msp.crf --depend my_gateway\stm32f1xx_hal_msp.d)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -866,8 +866,8 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h)(0x6A029945)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 F (..\Drivers\BSP\bsp_encoder.c)(0x6A1D9847)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\bsp_encoder.o --omf_browse my_gateway\bsp_encoder.crf --depend my_gateway\bsp_encoder.d)
-I (..\Drivers\BSP\bsp_encoder.h)(0x6A3FCCBB)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (..\Drivers\BSP\bsp_encoder.h)(0x6A421D1E)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -900,7 +900,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 I (../Core/Inc/tim.h)(0x6A3F847B)
 F (..\Drivers\BSP\bsp_oled.c)(0x6A2CDBE1)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\bsp_oled.o --omf_browse my_gateway\bsp_oled.crf --depend my_gateway\bsp_oled.d)
 I (..\Drivers\BSP\bsp_oled.h)(0x6A3F847B)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -935,7 +935,7 @@ I (D:\Keil_v5\ARM\ARMCC\include\string.h)(0x6025237E)
 I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x60252374)
 F (..\Drivers\BSP\bsp_delay.c)(0x6A1D9856)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\bsp_delay.o --omf_browse my_gateway\bsp_delay.crf --depend my_gateway\bsp_delay.d)
 I (..\Drivers\BSP\bsp_delay.h)(0x6A1D9857)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -968,7 +968,7 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 F (..\Drivers\Modbus\modbus.c)(0x6A3FCCCA)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\modbus.o --omf_browse my_gateway\modbus.crf --depend my_gateway\modbus.d)
 I (..\Drivers\Modbus\modbus.h)(0x6A3FE77F)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -1002,7 +1002,7 @@ I (../Core/Inc/usart.h)(0x6A278116)
 F (..\Drivers\BSP\bsp_buzzer.c)(0x6A2BE5BA)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\bsp_buzzer.o --omf_browse my_gateway\bsp_buzzer.crf --depend my_gateway\bsp_buzzer.d)
 I (..\Drivers\BSP\bsp_buzzer.h)(0x6A3FE7BE)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -1181,7 +1181,7 @@ I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
 I (..\Middlewares\App\app_sensor.h)(0x6A3FE72F)
 I (..\Middlewares\App\app_threshold.h)(0x6A3F864E)
 I (../Drivers/BSP/bsp_buzzer.h)(0x6A3FE7BE)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -1213,11 +1213,12 @@ I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h)(0x6A029945)
 F (..\Middlewares\App\app_threshold.c)(0x6A3F7AC6)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\app_threshold.o --omf_browse my_gateway\app_threshold.crf --depend my_gateway\app_threshold.d)
 I (..\Middlewares\App\app_threshold.h)(0x6A3F864E)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
-F (..\Middlewares\App\app_display.c)(0x6A3FCCAF)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\app_display.o --omf_browse my_gateway\app_display.crf --depend my_gateway\app_display.d)
-I (..\Middlewares\App\app_display.h)(0x6A3FE771)
+F (..\Middlewares\App\app_display.c)(0x6A422C4B)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\app_display.o --omf_browse my_gateway\app_display.crf --depend my_gateway\app_display.d)
+I (..\Middlewares\App\app_display.h)(0x6A4228E1)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
+I (..\Middlewares\App\app_menu.h)(0x6A422BB8)
 I (../Drivers/BSP/bsp_oled.h)(0x6A3F847B)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -1250,14 +1251,13 @@ I (../Core/Inc/i2c.h)(0x6A1D6F12)
 I (D:\Keil_v5\ARM\ARMCC\include\string.h)(0x6025237E)
 I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x60252374)
 I (..\Middlewares\App\app_sensor.h)(0x6A3FE72F)
-I (..\Middlewares\App\app_menu.h)(0x6A3FE72F)
 I (..\Middlewares\App\app_threshold.h)(0x6A3F864E)
 I (..\Middlewares\App\app_alert.h)(0x6A3FCB4D)
 F (..\Middlewares\App\app_sensor.c)(0x6A3FE72F)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\app_sensor.o --omf_browse my_gateway\app_sensor.crf --depend my_gateway\app_sensor.d)
 I (..\Middlewares\App\app_sensor.h)(0x6A3FE72F)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
 I (../Drivers/Modbus/modbus.h)(0x6A3FE77F)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -1302,14 +1302,14 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6A029947)
-F (..\Middlewares\App\app_menu.c)(0x6A3FE72F)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\app_menu.o --omf_browse my_gateway\app_menu.crf --depend my_gateway\app_menu.d)
-I (..\Middlewares\App\app_menu.h)(0x6A3FE72F)
+F (..\Middlewares\App\app_menu.c)(0x6A422B8D)(--c99 -c --cpu Cortex-M3 -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I ../Drivers/STM32F1xx_HAL_Driver/Inc -I ../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I ../Drivers/CMSIS/Include -I ../Drivers/BSP -I ../Drivers/Modbus -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3 -I ../Middlewares/App-I.\RTE\_my_gateway-ID:\Keil_v5\Arm\Packs\ARM\CMSIS\5.8.0\CMSIS\Core\Include-ID:\Keil_v5\Arm\Packs\Keil\STM32F1xx_DFP\2.3.0\Device\Include-D__UVISION_VERSION="536" -D_RTE_ -DSTM32F10X_MD -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F103xB-o my_gateway\app_menu.o --omf_browse my_gateway\app_menu.crf --depend my_gateway\app_menu.d)
+I (..\Middlewares\App\app_menu.h)(0x6A422BB8)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x6025237E)
-I (..\Middlewares\App\app_display.h)(0x6A3FE771)
+I (..\Middlewares\App\app_display.h)(0x6A4228E1)
 I (..\Middlewares\App\app_threshold.h)(0x6A3F864E)
 I (..\Middlewares\App\app_alert.h)(0x6A3FCB4D)
-I (../Drivers/BSP/bsp_encoder.h)(0x6A3FCCBB)
-I (../Core/Inc/main.h)(0x6A3F847B)
+I (../Drivers/BSP/bsp_encoder.h)(0x6A421D1E)
+I (../Core/Inc/main.h)(0x6A421CD0)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h)(0x6A029945)
 I (../Core/Inc/stm32f1xx_hal_conf.h)(0x6A2A9208)
 I (../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h)(0x6A029945)
@@ -1353,3 +1353,4 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6A029947)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6A029947)
+I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x60252374)
