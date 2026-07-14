@@ -33,7 +33,6 @@ my_gateway\app_sensor.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 my_gateway\app_sensor.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 my_gateway\app_sensor.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 my_gateway\app_sensor.o: ..\Middlewares\App\app_alert.h
-my_gateway\app_sensor.o: ../Drivers/BSP/bsp_buzzer.h
 my_gateway\app_sensor.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 my_gateway\app_sensor.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 my_gateway\app_sensor.o: ../Core/Inc/FreeRTOSConfig.h

@@ -1078,6 +1078,11 @@
               <FileType>1</FileType>
               <FilePath>..\Drivers\BSP\bsp_buzzer.c</FilePath>
             </File>
+            <File>
+              <FileName>bsp_w25qxx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Drivers\BSP\bsp_w25qxx.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1741,6 +1746,11 @@
               <FileName>app_menu.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Middlewares\App\app_menu.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Middlewares\App\app_flash.c</FilePath>
             </File>
           </Files>
         </Group>

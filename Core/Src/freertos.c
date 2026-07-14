@@ -28,6 +28,7 @@
 #include "app_sensor.h"
 #include "app_menu.h"
 #include "app_display.h"
+#include "app_flash.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -128,6 +129,11 @@ void MX_FREERTOS_Init(void) {
 
 }
 
+
+
+
+
+
 /* USER CODE BEGIN Header_StartDefaultTask */
 /**
   * @brief  传感器采集任务 — Modbus 温湿度采集 + 数据校验 + 报警检测
@@ -139,6 +145,8 @@ void StartDefaultTask(void const * argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
   osDelay(100);
+
+  Flash_Load();
 
   for(;;)
   {

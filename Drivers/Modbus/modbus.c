@@ -1,7 +1,7 @@
 /*
  * modbus.c
  *
- * Modbus RTU 主站驱动模板实现
+ * Modbus RTU 主站驱动
  *
  * ===== CRC 说明 =====
  * CRC16_Modbus(data, len, 0) — 查表法 (速度快, 推荐)
@@ -99,7 +99,7 @@ uint16_t CRC16_Modbus(uint8_t *data, uint8_t len, uint8_t method)
 {
     if (method == 1)
     {
-        /* 按位循环法 */
+        /* ---- 按位循环法 ---- */
         uint16_t crc = 0xFFFF;
         while (len--)
         {
@@ -116,7 +116,7 @@ uint16_t CRC16_Modbus(uint8_t *data, uint8_t len, uint8_t method)
     }
     else
     {
-        /* 查表法 */
+        /* ---- 查表法 ---- */
         uint8_t CRCL = 0xFF;
         uint8_t CRCH = 0xFF;
         uint8_t index = 0;
@@ -133,17 +133,12 @@ uint16_t CRC16_Modbus(uint8_t *data, uint8_t len, uint8_t method)
 /* ============================================================
  * Modbus_Transceive — 发送问询帧并接收响应
  *
- * 收发流程:
- *   1. 切换为发送模式 → 发送 tx_buf
- *   2. 等待发送完成 → 切换为接收模式
- *   3. 轮询 RXNE 逐字节读取，直到帧间隔超时或绝对超时
- *
  * tx_buf:  发送缓冲区
  * tx_len:  发送字节数
  * rx_buf:  接收缓冲区
  * rx_max:  接收缓冲区大小
  *
- * return:  实际接收到的字节数, 超时返回 0
+ * return:  实际接收字节数, 超时返回 0
  * ============================================================ */
 uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
                           uint8_t *rx_buf, uint8_t rx_max)
@@ -162,19 +157,18 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
         (void)_tmp;
     }
 
-    /* 切换为发送模式 → 发送问询帧 */
+    /* ---- 切换为发送模式 → 发送问询帧 ---- */
     RS485_TX();
     HAL_UART_Transmit(&huart2, tx_buf, tx_len, 1000);
     HAL_Delay(1);            /* 等发送完成 */
     RS485_RX();             /* 切换为接收模式 */
 
-    /* 等待接收数据 */
+    /* ---- 轮询接收 ---- */
     start_time = HAL_GetTick();
     last_byte_time = start_time;
 
     while (1)
     {
-        /* 检查是否有新字节到达 */
         if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE))
         {
             uint8_t ch = (uint8_t)(huart2.Instance->DR & 0xFF);
@@ -185,20 +179,56 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
             }
         }
 
-        /* 帧间隔超时: 超过 50ms 没有新字节 → 认为帧结束 */
+        /* 帧间隔超时: 50ms 无新字节 → 帧结束 */
         if (count > 0 && (HAL_GetTick() - last_byte_time) > 50)
-        {
             break;
-        }
 
-        /* 绝对超时: 超过 800ms → 放弃 */
+        /* 绝对超时: 800ms → 放弃 */
         if ((HAL_GetTick() - start_time) > 800)
-        {
             break;
-        }
     }
 
     return count;
+}
+
+/* ============================================================
+ * Modbus_ValidateResp — 响应帧公共校验
+ *
+ * 校验流程: 长度 → CRC → 从机地址 → 功能码 → 数据字节数
+ *
+ * rx_buf:    接收缓冲区
+ * len:       实际接收字节数
+ * expected:  期望帧长度
+ * slave_addr:期望从机地址
+ * data_len:  期望数据字节数 (功能码后的 byte count)
+ *
+ * return: 1=校验通过, 0=失败
+ * ============================================================ */
+static int _Modbus_ValidateResp(const uint8_t *rx_buf, uint8_t len,
+                                uint8_t expected, uint8_t slave_addr,
+                                uint8_t data_len)
+{
+    /* ---- 长度校验 ---- */
+    if (len != expected)
+        return 0;
+
+    /* ---- CRC 校验 (最后 2 字节是 CRC) ---- */
+    uint16_t crc_recalc = CRC16_Modbus((uint8_t *)rx_buf, len - 2, 1);
+    if (rx_buf[len - 2] != (uint8_t)(crc_recalc & 0xFF) ||
+        rx_buf[len - 1] != (uint8_t)((crc_recalc >> 8) & 0xFF))
+    {
+        return 0;
+    }
+
+    /* ---- 帧格式校验 ---- */
+    if (rx_buf[0] != slave_addr ||   /* 从机地址 */
+        rx_buf[1] != 0x03 ||         /* 功能码: 读保持寄存器 */
+        rx_buf[2] != data_len)       /* 数据字节数 */
+    {
+        return 0;
+    }
+
+    return 1;
 }
 
 /* ============================================================
@@ -212,8 +242,6 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
  *   [地址] [功能码] [数据长度] [温度高] [温度低] [湿度高] [湿度低] [CRC低] [CRC高]
  *    0x01    0x03     0x04       xx       xx       xx       xx       xx      xx
  *
- * 温度/湿度 = (高字节 << 8) | 低字节, 实际值 = RAW / 10
- *
  * temp_raw:   输出参数, 温度原始值 (实际温度 = *temp_raw / 10)
  * humid_raw:  输出参数, 湿度原始值 (实际湿度 = *humid_raw / 10)
  *
@@ -221,64 +249,87 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
  * ============================================================ */
 int Modbus_Get_TempHumid(uint16_t *temp_raw, uint16_t *humid_raw)
 {
-    uint8_t tx[8];          /* 问询帧 */
-    uint8_t rx[20];         /* 接收缓冲区 */
+    uint8_t tx[8];
+    uint8_t rx[20];
     uint16_t crc;
-    uint8_t len;
-    uint16_t crc_recalc;
 
     /* ---- 构建问询帧 ---- */
-    tx[0] = MODBUS_SLAVE_ADDR;      /* 从机地址 */
-    tx[1] = 0x03;                   /* 功能码: 读取保持寄存器 */
-    tx[2] = MODBUS_REG_START_H;     /* 起始寄存器高字节 */
-    tx[3] = MODBUS_REG_START_L;     /* 起始寄存器低字节 */
-    tx[4] = MODBUS_REG_COUNT_H;     /* 寄存器数量高字节 */
-    tx[5] = MODBUS_REG_COUNT_L;     /* 寄存器数量低字节 */
+    tx[0] = MODBUS_SLAVE_ADDR;
+    tx[1] = 0x03;
+    tx[2] = MODBUS_REG_START_H;
+    tx[3] = MODBUS_REG_START_L;
+    tx[4] = MODBUS_REG_COUNT_H;
+    tx[5] = MODBUS_REG_COUNT_L;
 
-    /* CRC (小端: 低字节在前) */
     crc = CRC16_Modbus(tx, 6, 0);
-    tx[6] = (uint8_t)(crc & 0xFF);       /* CRC 低字节 */
-    tx[7] = (uint8_t)((crc >> 8) & 0xFF); /* CRC 高字节 */
+    tx[6] = (uint8_t)(crc & 0xFF);
+    tx[7] = (uint8_t)((crc >> 8) & 0xFF);
 
     /* ---- 收发 ---- */
-    len = Modbus_Transceive(tx, 8, rx, sizeof(rx));
-
+    uint8_t len = Modbus_Transceive(tx, 8, rx, sizeof(rx));
     if (len == 0)
-    {
-        return 0;           /* 超时无响应 */
-    }
-
-    /* ---- 校验响应 ---- */
-    if (len != MODBUS_RESP_LEN)
-    {
-        return 0;           /* 长度不对 */
-    }
-
-    /* CRC 校验 (接收到的最后 2 字节是 CRC) */
-    crc_recalc = CRC16_Modbus(rx, len - 2, 1);
-    if (rx[len - 2] != (crc_recalc & 0xFF) ||
-        rx[len - 1] != ((crc_recalc >> 8) & 0xFF))
-    {
-
-        return 0;           /* CRC 错误 */
-    }
-
-    /* 帧格式校验 */
-    if (rx[0] != MODBUS_SLAVE_ADDR ||  /* 地址正确 */
-        rx[1] != 0x03 ||              /* 功能码正确 */
-        rx[2] != 0x04)                /* 数据长度 = 4 字节 */
-    {
         return 0;
-    }
+
+    /* ---- 公共校验 ---- */
+    if (!_Modbus_ValidateResp(rx, len, MODBUS_RESP_LEN,
+                              MODBUS_SLAVE_ADDR, 0x04))
+        return 0;
 
     /* ---- 解析温湿度 ---- */
-    // 第一个寄存器(0x0000) → 湿度
+    /* 寄存器0x0000 → 湿度, 寄存器0x0001 → 温度 */
     *humid_raw = (uint16_t)((rx[3] << 8) | rx[4]);
-    // 第二个寄存器(0x0001) → 温度
     *temp_raw  = (uint16_t)((rx[5] << 8) | rx[6]);
 
-    return 1;      /* 成功 */
+    return 1;
 }
 
+/* ============================================================
+ * Modbus_Get_Light — 读取 B-RS-L30 光照度
+ *
+ * 问询帧:
+ *   [地址] [功能码] [起始寄存器高] [起始寄存器低] [数量高] [数量低] [CRC低] [CRC高]
+ *    0x02    0x03      0x00         0x02         0x00     0x02     xx      xx
+ *
+ * 期望响应 (共 9 字节):
+ *   [地址] [功能码] [数据长度] [高16位H] [高16位L] [低16位H] [低16位L] [CRC低] [CRC高]
+ *    0x02    0x03     0x04       xx        xx         xx        xx        xx      xx
+ *
+ * lux_raw:  输出参数, 光照原始值 (实际照度 = *lux_raw / 1000.0)
+ *
+ * return: 1=成功, 0=失败
+ * ============================================================ */
+int Modbus_Get_Light(uint32_t *lux_raw)
+{
+    uint8_t tx[8];
+    uint8_t rx[20];
+    uint16_t crc;
 
+    /* ---- 构建问询帧 ---- */
+    tx[0] = MODBUS_LIGHT_ADDR;
+    tx[1] = 0x03;
+    tx[2] = (uint8_t)((MODBUS_LIGHT_REG_START >> 8) & 0xFF);
+    tx[3] = (uint8_t)(MODBUS_LIGHT_REG_START & 0xFF);
+    tx[4] = (uint8_t)((MODBUS_LIGHT_REG_COUNT >> 8) & 0xFF);
+    tx[5] = (uint8_t)(MODBUS_LIGHT_REG_COUNT & 0xFF);
 
+    crc = CRC16_Modbus(tx, 6, 0);
+    tx[6] = (uint8_t)(crc & 0xFF);
+    tx[7] = (uint8_t)((crc >> 8) & 0xFF);
+
+    /* ---- 收发 ---- */
+    uint8_t len = Modbus_Transceive(tx, 8, rx, sizeof(rx));
+    if (len == 0)
+        return 0;
+
+    /* ---- 公共校验 ---- */
+    if (!_Modbus_ValidateResp(rx, len, MODBUS_LIGHT_RESP_LEN,
+                              MODBUS_LIGHT_ADDR, 0x04))
+        return 0;
+
+    /* ---- 解析 32 位光照值 ---- */
+    uint16_t reg_high = (uint16_t)((rx[3] << 8) | rx[4]);
+    uint16_t reg_low  = (uint16_t)((rx[5] << 8) | rx[6]);
+    *lux_raw = ((uint32_t)reg_high << 16) | (uint32_t)reg_low;
+
+    return 1;
+}

@@ -4,7 +4,7 @@
  * Modbus RTU 主站驱动模板
  *
  * 硬件连接:
- *   USART2: PA2(TX), PA3(RX) — 9600-8-E-1
+ *   USART2: PA2(TX), PA3(RX) — 9600-8-N-1
  *   RS485_DIR: PB1 — 收发切换 (High=发, Low=收)
  *
  * 温湿度传感器 (Modbus 从机):
@@ -14,7 +14,7 @@
  *   读取数量: 2 (温度 + 湿度)
  *
  * ===== 使用说明 =====
- * 1. 确保 CubeMX 已配置好 USART2 (9600, Even parity) 和 RS485_DIR(PB1, GPIO_OUTPUT)
+ * 1. 确保 CubeMX 已配置好 USART2 (9600, None parity) 和 RS485_DIR(PB1, GPIO_OUTPUT)
  * 2. 调用 Modbus_Get_TempHumid() / Modbus_Get_Light() 读取传感器
  *
  * 如果传感器地址或寄存器不同，修改下方宏定义即可
@@ -30,6 +30,13 @@
 /* ============================================================
  * 用户需根据实际传感器修改的参数
  * ============================================================ */
+
+/* B-RS-L30 光照度传感器 (从机 ID=2) */
+#define MODBUS_LIGHT_ADDR        0x02
+#define MODBUS_LIGHT_REG_START   0x0002   /* 起始寄存器: 偏移2(高16位) */
+#define MODBUS_LIGHT_REG_COUNT   0x0002   /* 读2个寄存器 */
+#define MODBUS_LIGHT_RESP_LEN    9        /* 响应9字节 */
+
 /* 从机地址 */
 #define MODBUS_SLAVE_ADDR    0x01
 
@@ -63,6 +70,8 @@ uint16_t CRC16_Modbus(uint8_t *data, uint8_t len, uint8_t method);
  * temp/ humid: 输出参数，实际值 = 返回值 / 10.0f
  */
 int Modbus_Get_TempHumid(uint16_t *temp_raw, uint16_t *humid_raw);
+
+int Modbus_Get_Light(uint32_t *lux_raw);  /* 成功返回1, 失败返回0 */
 
 /* ============================================================
  * 底层收发函数 (如需自定义协议可调用)

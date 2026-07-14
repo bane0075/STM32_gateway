@@ -1,12 +1,11 @@
 /*
  * app_alert.h
  *
- * 报警检测模块 — 温湿度越限检测 + 蜂鸣器控制
+ * 报警检测模块 — 温湿度/光照度越限检测 + 蜂鸣器控制
  *
  * 提供:
  *   Alert_Process()  — 报警检测+蜂鸣器驱动 (在 SensorTask 中周期调用)
- *   Alert_Check()    — 仅报警检测 (内部使用)
- *   Alert_Clear()    — 外部强制清除报警
+ *   Alert_Clear()    — 外部强制清除报警 (MenuTask 长按调用)
  *   g_alarm_active / g_alarm_mode 的 extern 声明
  */
 
@@ -27,10 +26,7 @@ extern volatile uint8_t g_alarm_mode;     /* ALARM_MODE_OFF/LIMIT/SOLID */
 /* 报警检测 + 蜂鸣器驱动 (在 SensorTask 中每次采集后调用) */
 void Alert_Process(void);
 
-/* 仅报警检测 (内部使用, 被 Alert_Process 调用) */
-void Alert_Check(void);
-
-/* 强制清除报警 + 关蜂鸣器 */
+/* 强制清除报警 + 关蜂鸣器 (MenuTask 长按2s时调用) */
 void Alert_Clear(void);
 
 #endif

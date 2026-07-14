@@ -33,9 +33,10 @@
 /* 检测项索引 (g_menu_item) */
 #define MENU_ITEM_TEMP       0  /* 温度 */
 #define MENU_ITEM_HUMID      1  /* 湿度 */
-#define MENU_ITEM_ALARM      2  /* 报警延时 */
-#define MENU_ITEM_BUZZER     3  /* 蜂鸣时长 */
-#define MENU_ITEM_COUNT      4  /* 检测项总数 */
+#define MENU_ITEM_LIGHT      2  /* 光照度 */
+#define MENU_ITEM_ALARM      3  /* 报警延时 */
+#define MENU_ITEM_BUZZER     4  /* 蜂鸣时长 */
+#define MENU_ITEM_COUNT      5  /* 检测项总数 */
 
 /* 阈值子项索引 (g_menu_sub) */
 #define MENU_SUB_HIGH        0  /* 大阈值(高阈值) */

@@ -1,6 +1,6 @@
 # STM32 边缘工业网关 (my_gateway)
 
-基于 STM32F103C8T6、FreeRTOS 的边缘工业网关，具备 OLED 显示、R-RS-L30 光照度采集、有源蜂鸣器报警、EC11 编码器阈值调节、Modbus RTU (SHT30) 温湿度采集、W25Q64 参数持久化、ESP32 MQTT 双向通信及故障自诊断等功能。
+基于 STM32F103C8T6、FreeRTOS 的边缘工业网关，具备 OLED 显示、R-RS-L30 光照度采集、有源蜂鸣器报警、EC11 编码器阈值调节、Modbus RTU (SHT30) 温湿度采集、**W25Q64 阈值掉电保存**、**模块化架构**、ESP32 MQTT 双向通信及故障自诊断等功能。
 
 ---
 
@@ -64,7 +64,7 @@
 | 外设 | 引脚 | 说明 |
 |:---|:---|:---|
 | USART1 (printf/ESP32) | PA9(TX), PA10(RX) | 115200-8-N-1，printf 输出 |
-| USART2 (RS485/Modbus) | PA2(TX), PA3(RX) | 9600-8-E-1，Modbus RTU |
+| USART2 (RS485/Modbus) | PA2(TX), PA3(RX) | 9600-8-N-1，Modbus RTU |
 | RS485_DIR | PB1 | GPIO 推挽输出，H=发 L=收 |
 | I2C1 (OLED) | PB6(SCL), PB7(SDA) | 100kHz |
 | SPI1 (W25Q64) | PA5(SCK), PA6(MISO), PA7(MOSI) | Full-Duplex Master, 18MHz |
@@ -89,12 +89,14 @@
 │  app_menu.c/h       — 菜单状态+编码器任务   │
 │  app_alert.c/h      — 报警检测(含回差+蜂鸣器)│
 │  app_threshold.c/h  — 阈值管理             │
+│  app_flash.c/h      — W25Q64 阈值持久化    │
 ├──────────────────────────────────────────┤
 │           驱动层 (Drivers/BSP)             │
-│  bsp_oled.c/h   — OLED(I2C)             │
-│  bsp_buzzer.c/h — 蜂鸣器(GPIO)            │
+│  bsp_oled.c/h    — OLED(I2C)             │
+│  bsp_buzzer.c/h  — 蜂鸣器(GPIO)            │
 │  bsp_encoder.c/h — 编码器(TIM2)           │
 │  bsp_delay.c/h   — 微秒延时               │
+│  bsp_w25qxx.c/h  — W25Q64 SPI Flash      │
 │  modbus.c/h      — Modbus RS485           │
 ├──────────────────────────────────────────┤
 │           硬件层 (CubeMX 生成, 禁止改!)    │
@@ -170,6 +172,7 @@ Alert_Check() 每次采集后调用:
 |:---|:---:|:---|:---:|
 | 温度回差 `g_hysteresis_temp` | 10 (1.0℃) | 防止阈值附近报警闪烁 | ✅ |
 | 湿度回差 `g_hysteresis_humid` | 20 (2.0%) | 防结露报警抖动 | ✅ |
+| 光照回差 `g_hysteresis_light` | 10 (1.0lux) | 防光照阈值附近报警闪烁 | ✅ |
 
 **回差工作原理：**
 - 温度高阈值 = 30.0℃，回差 = 1.0℃
@@ -182,10 +185,11 @@ Alert_Check() 每次采集后调用:
 **正常模式：**
 ```
 Gateway v1.0               ← 版本号
-TH:OK RS485:OK             ← 诊断状态
+TH:OK L:OK RS485:OK        ← 诊断状态(含光照)
+L:120.5lux                 ← 光照度 (L传感器正常时)
 T:  25.3C                  ← 温度 (SENSOR_OK时)
 H:  65.2%                  ← 湿度 (SENSOR_OK时)
-S:OK                       ← 报警状态
+Status:NORMAL              ← 报警状态
 Press: menu                ← 提示
 ```
 
@@ -228,14 +232,15 @@ Back in 5s...
          → [按键] → 阈值修改(旋转调值) → [按键] → 阈值摘要(5秒自动回监控)
 ```
 
-**4 个检测项 (旋转滚动选择):**
+**5 个检测项 (旋转滚动选择):**
 
 | 序号 | 检测项 | 子项 | 范围 |
 |:---:|:---|:---|:---|
 | 1 | TEMP (温度) | 高阈值 / 低阈值 / 回差 | -400~1000 / -400~500 / 0~200 (×0.1℃) |
 | 2 | HUMID (湿度) | 高阈值 / 低阈值 / 回差 | 0~1000 / 0~500 / 0~200 (×0.1%) |
-| 3 | ALARM-D (报警延时) | Delay | 1~100 (×100ms) |
-| 4 | BUZZER (蜂鸣时长) | Length | 1~50 (×100ms) |
+| 3 | LIGHT (光照度) | 高阈值 / 低阈值 / 回差 | 0~10000 / 0~5000 / 0~200 (×0.1lux) |
+| 4 | ALARM-D (报警延时) | Delay | 1~100 (×100ms) |
+| 5 | BUZZER (蜂鸣时长) | Length | 1~50 (×100ms) |
 
 **旋转方向:** 左扭=向下滚动, 右扭=向上滚动
 
@@ -249,7 +254,7 @@ Back in 5s...
 
 ### 8. Modbus RTU 协议栈
 
-- **硬件**：USART2 (9600-8-E-1) + SP3485
+- **硬件**：USART2 (9600-8-N-1) + SP3485
 - **CRC16 校验**：查表法(快) + 按位循环法(省空间)
 - **收发流程**：RS485_TX() → 发送 → 延时 → RS485_RX() → 轮询接收
 - **双重超时**：帧间隔 50ms，绝对超时 800ms
@@ -300,6 +305,7 @@ Back in 5s...
 | 检测项 | OLED 显示 | 正常 | 故障 | 判断条件 |
 |:---|:---|:---:|:---:|:---|
 | SHT30 温湿度 | `TH:` | OK | FAIL | Modbus 通信成功/失败 |
+| B-RS-L30 光照 | `L:` | OK | FAIL | Modbus 通信成功/失败 |
 | RS485 总线 | `RS485:` | OK | FAIL | 连续 3 次无响应 |
 
 ---
@@ -323,6 +329,7 @@ my_gateway/
 │       └── ...
 ├── Drivers/
 │   ├── BSP/
+│   │   ├── bsp_w25qxx.c/h  ← W25Q64 SPI Flash（阈值持久化）
 │   │   ├── bsp_oled.c/h    ← OLED显示（I2C）
 │   │   ├── bsp_encoder.c/h ← 编码器（TIM2）
 │   │   ├── bsp_buzzer.c/h  ← 蜂鸣器（GPIO宏）
@@ -335,20 +342,27 @@ my_gateway/
 │       ├── app_display.c/h   ← 显示任务(正常/菜单/报警灯)
 │       ├── app_menu.c/h      ← 菜单状态+编码器任务逻辑
 │       ├── app_alert.c/h     ← 报警检测（回差+蜂鸣器驱动）
-│       └── app_threshold.c/h ← 阈值管理（全局阈值变量）
+│       ├── app_threshold.c/h ← 阈值管理（全局阈值变量）
+│       └── app_flash.c/h     ← W25Q64 阈值掉电保存
 └── MDK-ARM/
     └── my_gateway.uvprojx   ← Keil 工程文件
 ```
 
 ---
 
-## W25Q64 参数持久化（待开发）
+## W25Q64 参数持久化（已完成）
 
 | 区域 | 偏移 | 大小 | 内容 |
 |:---|:---:|:---:|:---|
-| **参数区** | 0x000000 | 64KB | 阈值+回差+配置参数 (带 CRC 校验) |
-| **历史缓存区** | 0x100000 | 4MB | 温湿度+光照度历史记录 |
+| **阈值区 (扇区0)** | 0x000000 | 4KB | 11 个阈值/回差变量 (28 字节) + magic 校验 |
+| **预留区 (扇区1~7)** | 0x001000 | 28KB | WiFi 配置等 (待开发) |
+| **历史缓存区** | 0x100000 | 4MB | 温湿度+光照度历史记录 (待开发) |
 | 其余 | 剩余 | ~4MB | 预留 |
+
+**实现细节：**
+- `app_flash.c/h` — Flash_Save()、Flash_Load()、Flash_Reset()
+- `bsp_w25qxx.c/h` — SPI1 驱动，PA4 CS，18MHz
+- 上电自动 `Flash_Load()` 恢复阈值；菜单确认编辑后自动 `Flash_Save()`；长按 10s `Flash_Reset()` 恢复出厂
 
 ---
 
@@ -381,8 +395,8 @@ my_gateway/
 | 🥇 | 编码器菜单系统 | 三级菜单(检测项→子项→修改) + 长按功能 | ✅ 已完成 |
 | 🥇 | 报警联动逻辑 | 回差判断 + 蜂鸣器 + 传感器三态 | ✅ 已完成 |
 | 🥇 | 故障自诊断 | 传感器/RS485 状态检测 + OLED 显示 | ✅ 已完成 |
-| 🥇 | W25Q64 参数持久化 | 阈值+回差存储 + 上电恢复 | ⬜ 待开发 |
-| 🥈 | R-RS-L30 接入 | RS485 Modbus 光照度采集 | ⬜ 待开发 |
+| 🥇 | W25Q64 参数持久化 | 阈值+回差存储 + 上电恢复 | ✅ 已完成 |
+| 🥈 | B-RS-L30 接入 | RS485 Modbus 光照度采集 | ✅ 已完成 |
 | 🥈 | MQTT 通信 | ESP32 联网 + 上行/下行 | ⬜ 待开发 |
 
 ---
@@ -396,13 +410,13 @@ my_gateway/
 | bsp_encoder | ✅ | TIM2 Encoder Mode 驱动 |
 | bsp_buzzer | ✅ | PB3 GPIO 低电平响 |
 | SHT30 Modbus 驱动 | ✅ | 温湿度采集 |
-| R-RS-L30 光照度 | ⬜ | RS485 Modbus 采集（共用总线） |
+| B-RS-L30 光照度 | ✅ | RS485 Modbus 采集（共用总线，ID=2） |
 | FreeRTOS (3 任务) | ✅ | SensorTask + DisplayTask + EncoderTask |
 | 编码器菜单系统 | ✅ | 三级菜单(检测项→子项→修改) + 长按清除报警/恢复出厂阈值 |
 | 报警联动逻辑 | ✅ | 极简回差 + 蜂鸣器 |
 | 故障自诊断 | ✅ | SHT30/RS485 状态 + 三态显示 |
-| W25Q64 参数持久化 | ⬜ | 阈值+回差存储 + 上电恢复 |
-| MQTT 通信 | ⬜ | ESP32 联网 + 上行/下行 |
+| W25Q64 参数持久化 | ✅ | 阈值+回差掉电保存 (app_flash.c, 28字节, 扇区0) |
+| MQTT 通信 | ⬜ | ESP32-S3 联网 + 上行/下行 |
 
 ---
 

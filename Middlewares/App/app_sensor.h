@@ -1,7 +1,7 @@
 /*
  * app_sensor.h
  *
- * 传感器应用层 — 温湿度采集 + 数据校验 + 自诊断
+ * 传感器应用层 — 温湿度/光照度采集 + 数据校验 + 自诊断
  *
  * 提供:
  *   SensorTask_Run()    — 传感器采集任务主循环 (在 freertos.c 中调用)
@@ -22,10 +22,12 @@
 extern volatile uint16_t g_temp_raw;
 extern volatile uint16_t g_humid_raw;
 extern volatile uint8_t  g_sensor_ok;
+extern volatile uint32_t g_light_raw;     /* 光照原始值 (实际照度 = g_light_raw / 1000.0) */
 
 /* 自诊断状态 (定义在 app_sensor.c, SensorTask 写) */
 extern volatile uint8_t g_diag_sht30;
 extern volatile uint8_t g_diag_rs485;
+extern volatile uint8_t g_diag_light;    /* 光照传感器诊断: 0=异常, 1=正常 */
 
 /* 传感器采集任务主循环 (在 FreeRTOS 任务中调用) */
 void SensorTask_Run(void);

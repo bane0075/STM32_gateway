@@ -32,6 +32,7 @@
 "my_gateway\bsp_delay.o"
 "my_gateway\modbus.o"
 "my_gateway\bsp_buzzer.o"
+"my_gateway\bsp_w25qxx.o"
 "my_gateway\croutine.o"
 "my_gateway\event_groups.o"
 "my_gateway\list.o"
@@ -47,6 +48,7 @@
 "my_gateway\app_display.o"
 "my_gateway\app_sensor.o"
 "my_gateway\app_menu.o"
+"my_gateway\app_flash.o"
 --library_type=microlib --strict --scatter "my_gateway\my_gateway.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
