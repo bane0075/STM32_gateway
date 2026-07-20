@@ -48,23 +48,30 @@
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
 /* 全局变量已迁移到各模块:
- *   g_temp_raw, g_humid_raw, g_sensor_ok, g_diag_*  → app_sensor.c
- *   g_menu_state, g_menu_item, g_menu_sub              → app_menu.c
- *   g_alarm_active, g_alarm_mode                     → app_alert.c
- *   g_thresh_*, g_hysteresis_*                       → app_threshold.c
- *   g_disp_*                                         → app_display.c
+ *   sensor_temp_raw, sensor_humid_raw, sensor_status, diag_*  → app_sensor.c
+ *   menu_state, menu_item, menu_sub              → app_menu.c
+ *   alarm_active, alarm_mode                     → app_alert.c
+ *   thresh_*, hysteresis_*                       → app_threshold.c
+ *   disp_*                                       → app_display.c
  */
 /* USER CODE END Variables */
 osThreadId SensorTaskHandle;
 osThreadId DisplayTaskHandle;
 osThreadId EncoderTaskHandle;
+osMessageQId SensorDataQueueHandle;
+osMessageQId MenuStateQueueHandle;
+osMessageQId AlarmStateQueueHandle;
+osMutexId ThreshMutexHandle;
+osSemaphoreId SensorDataSemHandle;
+osSemaphoreId MenuStateSemHandle;
+osSemaphoreId AlarmStateSemHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 
 /* USER CODE END FunctionPrototypes */
 
-void StartDefaultTask(void const * argument);
+void StartSensorTask(void const * argument);
 void StartDisplayTask(void const * argument);
 void StartEncoderTask(void const * argument);
 
@@ -93,10 +100,27 @@ void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackTy
 void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
   /* USER CODE END Init */
+  /* Create the mutex(es) */
+  /* definition and creation of ThreshMutex */
+  osMutexDef(ThreshMutex);
+  ThreshMutexHandle = osMutexCreate(osMutex(ThreshMutex));
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
+
+  /* Create the semaphores(s) */
+  /* definition and creation of SensorDataSem */
+  osSemaphoreDef(SensorDataSem);
+  SensorDataSemHandle = osSemaphoreCreate(osSemaphore(SensorDataSem), 0);
+
+  /* definition and creation of MenuStateSem */
+  osSemaphoreDef(MenuStateSem);
+  MenuStateSemHandle = osSemaphoreCreate(osSemaphore(MenuStateSem), 0);
+
+  /* definition and creation of AlarmStateSem */
+  osSemaphoreDef(AlarmStateSem);
+  AlarmStateSemHandle = osSemaphoreCreate(osSemaphore(AlarmStateSem), 0);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
@@ -106,13 +130,26 @@ void MX_FREERTOS_Init(void) {
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
 
+  /* Create the queue(s) */
+  /* definition and creation of SensorDataQueue */
+  osMessageQDef(SensorDataQueue, 2, 12);
+  SensorDataQueueHandle = osMessageCreate(osMessageQ(SensorDataQueue), NULL);
+
+  /* definition and creation of MenuStateQueue */
+  osMessageQDef(MenuStateQueue, 2, 8);
+  MenuStateQueueHandle = osMessageCreate(osMessageQ(MenuStateQueue), NULL);
+
+  /* definition and creation of AlarmStateQueue */
+  osMessageQDef(AlarmStateQueue, 2, 2);
+  AlarmStateQueueHandle = osMessageCreate(osMessageQ(AlarmStateQueue), NULL);
+
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
   /* definition and creation of SensorTask */
-  osThreadDef(SensorTask, StartDefaultTask, osPriorityNormal, 0, 256);
+  osThreadDef(SensorTask, StartSensorTask, osPriorityNormal, 0, 256);
   SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
 
   /* definition and creation of DisplayTask */
@@ -129,31 +166,26 @@ void MX_FREERTOS_Init(void) {
 
 }
 
-
-
-
-
-
-/* USER CODE BEGIN Header_StartDefaultTask */
+/* USER CODE BEGIN Header_StartSensorTask */
 /**
-  * @brief  传感器采集任务 — Modbus 温湿度采集 + 数据校验 + 报警检测
+  * @brief  Function implementing the SensorTask thread.
   * @param  argument: Not used
   * @retval None
   */
-/* USER CODE END Header_StartDefaultTask */
-void StartDefaultTask(void const * argument)
+/* USER CODE END Header_StartSensorTask */
+void StartSensorTask(void const * argument)
 {
-  /* USER CODE BEGIN StartDefaultTask */
-  osDelay(100);
+  /* USER CODE BEGIN StartSensorTask */
+  osDelay(100);          // 错峰启动：最后启动（等DisplayTask 200ms、EncoderTask 先初始化）
+  Flash_Load();          // 上电从 Flash 恢复阈值设置
 
-  Flash_Load();
-
+  /* Infinite loop */
   for(;;)
   {
-    SensorTask_Run();
-    osDelay(2000);
+    SensorTask_Run();   // 采集传感器数据（温湿度、光照）
+    osDelay(2000);      // 每2秒采集一次
   }
-  /* USER CODE END StartDefaultTask */
+  /* USER CODE END StartSensorTask */
 }
 
 /* USER CODE BEGIN Header_StartDisplayTask */

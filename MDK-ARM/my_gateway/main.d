@@ -49,6 +49,9 @@ my_gateway\main.o: ../Core/Inc/spi.h
 my_gateway\main.o: ../Core/Inc/tim.h
 my_gateway\main.o: ../Core/Inc/usart.h
 my_gateway\main.o: ../Core/Inc/gpio.h
-my_gateway\main.o: ../Drivers/BSP/bsp_oled.h
-my_gateway\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+my_gateway\main.o: ../Middlewares/App/app_display.h
+my_gateway\main.o: ../Drivers/BSP/bsp_buzzer.h
+my_gateway\main.o: ../Drivers/BSP/bsp_encoder.h
+my_gateway\main.o: ../Drivers/BSP/bsp_w25qxx.h
+my_gateway\main.o: ../Drivers/BSP/bsp_printf.h
 my_gateway\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

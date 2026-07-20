@@ -1,6 +1,7 @@
 #include "app_flash.h"
 #include "app_threshold.h"
 #include "bsp_w25qxx.h"
+#include "cmsis_os.h"
 #include <string.h>
 
 /*
@@ -41,18 +42,18 @@ typedef struct {
 static void _pack(FlashData_t *d)
 {
     d->magic      = FLASH_MAGIC;
-    d->data[0]    = (uint16_t)g_thresh_temp_high;
-    d->data[1]    = (uint16_t)g_thresh_temp_low;
-    d->data[2]    = (uint16_t)g_thresh_humid_high;
-    d->data[3]    = (uint16_t)g_thresh_humid_low;
-    d->data[4]    = (uint16_t)g_thresh_light_high;
-    d->data[5]    = (uint16_t)g_thresh_light_low;
-    d->data[6]    = (uint16_t)g_thresh_alarm_delay;
-    d->data[7]    = (uint16_t)g_thresh_buzzer_len;
+    d->data[0]    = (uint16_t)thresh_temp_high;
+    d->data[1]    = (uint16_t)thresh_temp_low;
+    d->data[2]    = (uint16_t)thresh_humid_high;
+    d->data[3]    = (uint16_t)thresh_humid_low;
+    d->data[4]    = (uint16_t)thresh_light_high;
+    d->data[5]    = (uint16_t)thresh_light_low;
+    d->data[6]    = (uint16_t)thresh_alarm_delay;
+    d->data[7]    = (uint16_t)thresh_buzzer_len;
     d->data[8]    = 0;                         /* 预留 */
-    d->data[9]    = (uint16_t)g_hysteresis_temp;
-    d->data[10]   = (uint16_t)g_hysteresis_humid;
-    d->data[11]   = (uint16_t)g_hysteresis_light;
+    d->data[9]    = (uint16_t)hysteresis_temp;
+    d->data[10]   = (uint16_t)hysteresis_humid;
+    d->data[11]   = (uint16_t)hysteresis_light;
 }
 
 /*
@@ -60,17 +61,17 @@ static void _pack(FlashData_t *d)
  */
 static void _unpack(const FlashData_t *d)
 {
-    g_thresh_temp_high     = (int16_t)d->data[0];
-    g_thresh_temp_low      = (int16_t)d->data[1];
-    g_thresh_humid_high    = (int16_t)d->data[2];
-    g_thresh_humid_low     = (int16_t)d->data[3];
-    g_thresh_light_high    = (int16_t)d->data[4];
-    g_thresh_light_low     = (int16_t)d->data[5];
-    g_thresh_alarm_delay    = (int16_t)d->data[6];
-    g_thresh_buzzer_len     = (int16_t)d->data[7];
-    g_hysteresis_temp      = (int16_t)d->data[9];
-    g_hysteresis_humid     = (int16_t)d->data[10];
-    g_hysteresis_light     = (int16_t)d->data[11];
+    thresh_temp_high     = (int16_t)d->data[0];
+    thresh_temp_low      = (int16_t)d->data[1];
+    thresh_humid_high    = (int16_t)d->data[2];
+    thresh_humid_low     = (int16_t)d->data[3];
+    thresh_light_high    = (int16_t)d->data[4];
+    thresh_light_low     = (int16_t)d->data[5];
+    thresh_alarm_delay    = (int16_t)d->data[6];
+    thresh_buzzer_len     = (int16_t)d->data[7];
+    hysteresis_temp      = (int16_t)d->data[9];
+    hysteresis_humid     = (int16_t)d->data[10];
+    hysteresis_light     = (int16_t)d->data[11];
 }
 
 /*
@@ -86,12 +87,14 @@ void Flash_Load(void)
 {
     FlashData_t d;
 
-    W25Q_Init();
     W25Q_Read((uint8_t *)&d, FLASH_STORE_ADDR, sizeof(d));
 
     if (d.magic == FLASH_MAGIC)
     {
-        _unpack(&d);                     /* 恢复阈值 */
+        if (osMutexWait(ThreshMutexHandle, 100) == osOK) {
+            _unpack(&d);                     /* 恢复阈值 */
+            osMutexRelease(ThreshMutexHandle);
+        }
     }
     else
     {
@@ -116,7 +119,12 @@ void Flash_Save(void)
 {
     FlashData_t d;
 
-    _pack(&d);
+    if (osMutexWait(ThreshMutexHandle, 100) == osOK) {
+        _pack(&d);
+        osMutexRelease(ThreshMutexHandle);
+    } else {
+        _pack(&d);   /* 加锁失败, 直接打包 volatile 快照 */
+    }
 
     W25Q_SectorErase(FLASH_STORE_ADDR);       /* 擦扇区 */
     W25Q_Write((uint8_t *)&d, FLASH_STORE_ADDR, sizeof(d));

@@ -3,6 +3,9 @@
  *
  * 传感器应用层 — 温湿度/光照度采集 + 数据校验 + 自诊断
  *
+ * 通信机制: 队列(SensorDataQueue) + 信号量(SensorDataSem)
+ *   采集完成后填充 SensorData_t → osMessagePut → osSemaphoreRelease
+ *
  * 逻辑提取自原 freertos.c 的 StartDefaultTask
  */
 
@@ -21,19 +24,10 @@
 #define LIGHT_VALID_MIN    10U      /* 光照滤波下限 (0.01 lux)  */
 
 /* ============================================================
- * 传感器数据 (SensorTask 写, 其他任务读)
+ * 采集结果 (SensorTask 内部使用, 通过队列传递给 DisplayTask)
+ * 不再使用全局变量, 避免多任务数据竞争
  * ============================================================ */
-volatile uint16_t g_temp_raw    = 0;
-volatile uint16_t g_humid_raw   = 0;
-volatile uint8_t  g_sensor_ok   = 0;
-volatile uint32_t g_light_raw   = 0;     /* 光照原始值 (实际照度 / 1000.0) */
-
-/* ============================================================
- * 自诊断状态 (SensorTask 写, DisplayTask 读)
- * ============================================================ */
-volatile uint8_t g_diag_sht30   = 0;  /* 0=异常, 1=正常 */
-volatile uint8_t g_diag_rs485  = 0;  /* 0=异常, 1=正常 */
-volatile uint8_t g_diag_light  = 0;  /* 0=异常, 1=正常 */
+static SensorData_t _sensor_data;   /* 采集结果 (SensorTask 独占) */
 
 /* ============================================================
  * 模块内部变量
@@ -58,33 +52,33 @@ static void _Sensor_ReadTempHumid(void)
     if (!Modbus_Get_TempHumid(&temp_raw, &humid_raw))
     {
         /* ---- 通信失败 ---- */
-        g_sensor_ok = SENSOR_FAIL;
+        _sensor_data.sensor_ok = SENSOR_FAIL;
         _sht30_fail_count++;
         if (_sht30_fail_count >= FAIL_COUNT_MAX)
         {
-            g_diag_sht30 = 0;
-            g_diag_rs485 = 0;
+            _sensor_data.diag_sht30  = 0;
+            _sensor_data.diag_rs485 = 0;
         }
         return;
     }
 
     /* ---- 通信成功, 校验数据范围 ---- */
     _sht30_fail_count = 0;
-    g_diag_sht30 = 1;
-    g_diag_rs485 = 1;
+    _sensor_data.diag_sht30  = 1;
+    _sensor_data.diag_rs485 = 1;
 
     if ((int16_t)temp_raw < TEMP_RAW_MIN ||
         (int16_t)temp_raw > TEMP_RAW_MAX ||
         humid_raw > HUMID_RAW_MAX)
     {
-        g_sensor_ok = SENSOR_INVALID;   /* 数值超硬件限度 */
+        _sensor_data.sensor_ok = SENSOR_INVALID;   /* 数值超硬件限度 */
         return;
     }
 
-    /* ---- 数据合法, 更新全局变量 ---- */
-    g_sensor_ok = SENSOR_OK;
-    g_temp_raw  = temp_raw;
-    g_humid_raw = humid_raw;
+    /* ---- 数据合法, 更新采集结果 ---- */
+    _sensor_data.sensor_ok   = SENSOR_OK;
+    _sensor_data.temp_raw    = temp_raw;
+    _sensor_data.humid_raw   = humid_raw;
 }
 
 /**
@@ -103,22 +97,22 @@ static void _Sensor_ReadLight(void)
         _light_fail_count++;
         if (_light_fail_count >= FAIL_COUNT_MAX)
         {
-            g_diag_light = 0;
+            _sensor_data.diag_light = 0;
         }
         return;
     }
 
     /* ---- 通信成功 ---- */
     _light_fail_count = 0;
-    g_diag_light = 1;
+    _sensor_data.diag_light = 1;
 
     /* 极简滤波: 抛弃干扰值, 沿用上次有效值 */
     if (lux_raw > LIGHT_VALID_MIN)
     {
-        g_light_raw = lux_raw;
+        _sensor_data.light_raw = lux_raw;
         _last_valid_light = lux_raw;
     }
-    /* else: g_light_raw 保持不变, 等效于沿用 _last_valid_light */
+    /* else: _sensor_data.light_raw 保持不变, 等效于沿用 _last_valid_light */
 }
 
 /* ============================================================
@@ -128,11 +122,23 @@ static void _Sensor_ReadLight(void)
 /**
  * @brief  传感器采集任务主循环体
  *         在 FreeRTOS 任务中循环调用: while(1) { SensorTask_Run(); osDelay(2000); }
- * @note   内部完成: Modbus读取 → 数据校验 → 自诊断更新 → 报警检测 → 蜂鸣器驱动
+ * @note   内部完成: Modbus读取 → 数据校验 → 自诊断更新
+ *         → 填充 SensorData_t → 队列发送 + 信号量通知 → 报警检测
  */
-void SensorTask_Run(void)
-{
+void SensorTask_Run(void) {
+
+    // 1. 采集数据（结果写入 _sensor_data）
     _Sensor_ReadTempHumid();
     _Sensor_ReadLight();
-    Alert_Process();
+
+    // 2. 发送到队列（队列存指针, _sensor_data 为 static 保证生命周期）
+    //    队列深度 2, 但 DisplayTask 500ms 取一次, SensorTask 2000ms 发一次, 不会覆盖未取走的项
+    if (osMessagePut(SensorDataQueueHandle, (uint32_t)&_sensor_data, 0) == osOK) {
+        // 3. 释放信号量（通知 DisplayTask 有新数据）
+        osSemaphoreRelease(SensorDataSemHandle);
+    }
+    // 如果队列满，丢弃数据（不会阻塞 SensorTask）
+
+    // 4. 报警检测（直接传入采集结果, 无需全局变量）
+    Alert_Process(&_sensor_data);
 }

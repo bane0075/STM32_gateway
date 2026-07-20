@@ -1,10 +1,14 @@
-/*
+﻿/*
  * app_threshold.h
  *
  * 阈值管理模块 — 集中管理所有报警阈值变量
  *
+ * 通信机制: 互斥量(ThreshMutex) 保护阈值变量
+ *   EncoderTask 写 → osMutexWait → 修改 → osMutexRelease
+ *   AlertTask/DisplayTask 读 → osMutexWait → 读取 → osMutexRelease
+ *
  * 提供:
- *   所有 g_thresh_* 变量的 extern 声明
+ *   所有阈值变量的 extern 声明
  *   默认值宏定义
  *   恢复出厂设置函数
  */
@@ -32,21 +36,27 @@
 #define DEFAULT_HYSTERESIS_LIGHT  10    /* 10 lux */
 
 /* 阈值变量 (EncoderTask 写, AlertTask/DisplayTask 读) */
-extern volatile int16_t g_thresh_temp_high;
-extern volatile int16_t g_thresh_temp_low;
-extern volatile int16_t g_thresh_humid_high;
-extern volatile int16_t g_thresh_humid_low;
-extern volatile int16_t g_thresh_alarm_delay;
-extern volatile int16_t g_thresh_buzzer_len;
-extern volatile int16_t g_thresh_light_high;
-extern volatile int16_t g_thresh_light_low;
+extern volatile int16_t thresh_temp_high;
+extern volatile int16_t thresh_temp_low;
+extern volatile int16_t thresh_humid_high;
+extern volatile int16_t thresh_humid_low;
+extern volatile int16_t thresh_alarm_delay;
+extern volatile int16_t thresh_buzzer_len;
+extern volatile int16_t thresh_light_high;
+extern volatile int16_t thresh_light_low;
 
 /* 回差变量 (EncoderTask 写, AlertTask/DisplayTask 读) */
-extern volatile int16_t g_hysteresis_temp;
-extern volatile int16_t g_hysteresis_humid;
-extern volatile int16_t g_hysteresis_light;
+extern volatile int16_t hysteresis_temp;
+extern volatile int16_t hysteresis_humid;
+extern volatile int16_t hysteresis_light;
 
 /* 恢复所有阈值为出厂默认值 */
 void Threshold_Reset(void);
+
+/* ============================================================
+ * 互斥量定义（用于保护阈值参数）
+ * ============================================================ */
+#include "cmsis_os.h"
+extern osMutexId ThreshMutexHandle; // 保护所有阈值参数
 
 #endif

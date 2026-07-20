@@ -93,10 +93,12 @@ static void W25Q_WaitBusy(void)
 {
     uint8_t status;
 
+    uint32_t timeout = HAL_GetTick() + 1000; /* 【防死机】超时阈值 1000ms */
     W25Q_CS_LOW();
     SPI_SendByte(CMD_READ_STATUS);   /* 发"读状态寄存器"命令 */
     do {
         status = SPI_SendByte(DUMMY_BYTE);  /* 一直读，直到 WIP=0 */
+        if (HAL_GetTick() > timeout) break; /* 超时强制退出 */
     } while (status & 0x01);                 /* Bit0 = WIP */
     W25Q_CS_HIGH();
 }

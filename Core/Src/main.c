@@ -27,7 +27,11 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "bsp_oled.h"
+#include "app_display.h"
+#include "bsp_buzzer.h"
+#include "bsp_encoder.h"
+#include "bsp_w25qxx.h"
+#include "bsp_printf.h"
 #include <stdio.h> // for printf and scanf
 /* USER CODE END Includes */
 
@@ -60,19 +64,6 @@ void MX_FREERTOS_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* printf 重定向到 USART1 */
-int fputc(int ch, FILE *f)
-{
-    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 100);
-    return ch;
-}
-/* scanf 重定向到 USART1 */
-int fgetc(FILE *f)
-{
-    uint8_t ch;
-    HAL_UART_Receive(&huart1, &ch, 1, 100);
-    return (int)ch;
-}
 /* USER CODE END 0 */
 
 /**
@@ -111,9 +102,14 @@ int main(void)
   MX_USART2_UART_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  OLED_Init();
-  OLED_Clear();
-  OLED_Refresh();
+  /* 硬件初始化 — 全部在 FreeRTOS 调度器启动前完成 */
+  Buzzer_Init();      /* 蜂鸣器: PB3 初始化为关闭 */
+  Encoder_Init();     /* 编码器: TIM2 编码器模式启动 */
+  W25Q_Init();        /* SPI Flash: W25Q64 CS 拉高 */
+  Display_Init();     /* OLED: SSD1306 初始化 + 清屏 */
+
+  /* 打印模块初始化（裸机/FreeRTOS 双模式兼容） */
+  Printf_Init();
 
   /* USER CODE END 2 */
 

@@ -21,6 +21,7 @@
 #include <string.h>
 /* huart2 在 usart.c 中定义, 通过 usart.h 引用 */
 #include "usart.h"
+#include "cmsis_os.h" /* 引入 RTOS 延时，避免轮询时独占 CPU */
 
 /* ============================================================
  * CRC16 查表法 - 高字节表
@@ -186,6 +187,8 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
         /* 绝对超时: 800ms → 放弃 */
         if ((HAL_GetTick() - start_time) > 800)
             break;
+
+        osDelay(1); /* 【规范】让出 CPU，避免轮询独占导致其他任务饿死 */
     }
 
     return count;

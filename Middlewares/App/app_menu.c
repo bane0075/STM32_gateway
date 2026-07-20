@@ -3,6 +3,9 @@
  *
  * 菜单应用层 — 三级菜单状态机 + 编码器交互
  *
+ * 通信机制: 队列(MenuStateQueue) + 信号量(MenuStateSem)
+ *   状态变化时填充 MenuState_t → osMessagePut → osSemaphoreRelease
+ *
  * 交互流程:
  *   监控 → 按 → 检测项列表(旋转滚动) → 按 → 子项选择(旋转滚动)
  *        → 按 → 修改阈值(旋转调值) → 按 → 摘要(5秒自动回监控)
@@ -60,10 +63,10 @@ static const uint8_t _sub_count[MENU_ITEM_COUNT] = { 3, 3, 3, 1, 1 };
 /* ============================================================
  * 全局变量 (DisplayTask 读)
  * ============================================================ */
-volatile uint8_t  g_menu_state  = MENU_STATE_MONITOR;
-volatile uint8_t  g_menu_item   = 0;
-volatile uint8_t  g_menu_sub    = 0;
-volatile int16_t  g_menu_scroll = 0;
+volatile uint8_t  menu_state  = MENU_STATE_MONITOR;
+volatile uint8_t  menu_item   = 0;
+volatile uint8_t  menu_sub    = 0;
+volatile int16_t  menu_scroll = 0;
 
 /* ============================================================
  * 模块内部状态
@@ -82,56 +85,56 @@ static uint32_t  _summary_tick   = 0;
  */
 static uint8_t _get_sub_count(uint8_t item)
 {
-    if (item >= MENU_ITEM_COUNT) return 2;
+    if (item >= MENU_ITEM_COUNT) return 0;
     return _sub_count[item];
 }
 
 /**
  * @brief  获取当前选中子项的阈值指针
  *
- * 根据 (g_menu_item, g_menu_sub) 查找对应的全局阈值变量地址,
+ * 根据 (menu_item, menu_sub) 查找对应的全局阈值变量地址,
  * 返回的指针可直接读写。
  */
 static volatile int16_t *_get_thresh_ptr(void)
 {
-    if (g_menu_item == MENU_ITEM_TEMP)
+    if (menu_item == MENU_ITEM_TEMP)
     {
-        switch (g_menu_sub)
+        switch (menu_sub)
         {
-            case MENU_SUB_HIGH:       return &g_thresh_temp_high;
-            case MENU_SUB_LOW:        return &g_thresh_temp_low;
-            case MENU_SUB_HYSTERESIS: return &g_hysteresis_temp;
+            case MENU_SUB_HIGH:       return &thresh_temp_high;
+            case MENU_SUB_LOW:        return &thresh_temp_low;
+            case MENU_SUB_HYSTERESIS: return &hysteresis_temp;
         }
     }
-    else if (g_menu_item == MENU_ITEM_HUMID)
+    else if (menu_item == MENU_ITEM_HUMID)
     {
-        switch (g_menu_sub)
+        switch (menu_sub)
         {
-            case MENU_SUB_HIGH:       return &g_thresh_humid_high;
-            case MENU_SUB_LOW:        return &g_thresh_humid_low;
-            case MENU_SUB_HYSTERESIS: return &g_hysteresis_humid;
+            case MENU_SUB_HIGH:       return &thresh_humid_high;
+            case MENU_SUB_LOW:        return &thresh_humid_low;
+            case MENU_SUB_HYSTERESIS: return &hysteresis_humid;
         }
     }
-    else if (g_menu_item == MENU_ITEM_LIGHT)
+    else if (menu_item == MENU_ITEM_LIGHT)
     {
-        switch (g_menu_sub)
+        switch (menu_sub)
         {
-            case MENU_SUB_HIGH:       return &g_thresh_light_high;
-            case MENU_SUB_LOW:        return &g_thresh_light_low;
-            case MENU_SUB_HYSTERESIS: return &g_hysteresis_light;
+            case MENU_SUB_HIGH:       return &thresh_light_high;
+            case MENU_SUB_LOW:        return &thresh_light_low;
+            case MENU_SUB_HYSTERESIS: return &hysteresis_light;
         }
     }
-    else if (g_menu_item == MENU_ITEM_ALARM)
+    else if (menu_item == MENU_ITEM_ALARM)
     {
-        return &g_thresh_alarm_delay;
+        return &thresh_alarm_delay;
     }
-    else if (g_menu_item == MENU_ITEM_BUZZER)
+    else if (menu_item == MENU_ITEM_BUZZER)
     {
-        return &g_thresh_buzzer_len;
+        return &thresh_buzzer_len;
     }
 
     /* 默认安全返回 */
-    return &g_thresh_temp_high;
+    return &thresh_temp_high;
 }
 
 /**
@@ -139,8 +142,8 @@ static volatile int16_t *_get_thresh_ptr(void)
  */
 static void _clamp_thresh(volatile int16_t *p)
 {
-    uint8_t item = g_menu_item;
-    uint8_t sub  = g_menu_sub;
+    uint8_t item = menu_item;
+    uint8_t sub  = menu_sub;
 
     if (item >= MENU_ITEM_COUNT || sub >= MENU_SUB_COUNT_MAX)
         return;
@@ -164,39 +167,42 @@ static void _clamp_thresh(volatile int16_t *p)
  */
 static void _Menu_HandleRotate(int32_t delta)
 {
-    switch (g_menu_state)
+    switch (menu_state)
     {
     case MENU_STATE_LIST:
         /* 旋转: 滚动检测项 */
-        if (delta < 0)   g_menu_scroll++;       /* 左扭=向下 */
-        else              g_menu_scroll--;
+        if (delta < 0)   menu_scroll++;       /* 左扭=向下 */
+        else              menu_scroll--;
 
-        if (g_menu_scroll < 0)                 g_menu_scroll = 0;
-        if (g_menu_scroll >= MENU_ITEM_COUNT)  g_menu_scroll = MENU_ITEM_COUNT - 1;
-        g_menu_item = (uint8_t)g_menu_scroll;
+        if (menu_scroll < 0)                 menu_scroll = 0;
+        if (menu_scroll >= MENU_ITEM_COUNT)  menu_scroll = MENU_ITEM_COUNT - 1;
+        menu_item = (uint8_t)menu_scroll;
         break;
 
     case MENU_STATE_SUB:
     {
         /* 旋转: 滚动子项 */
-        uint8_t cnt = _get_sub_count(g_menu_item);
-        if (delta < 0)   g_menu_sub++;
-        else              g_menu_sub--;
+        uint8_t cnt = _get_sub_count(menu_item);
+        if (delta < 0)   menu_sub++;
+        else              menu_sub--;
 
-        if (g_menu_sub >= cnt)
+        if (menu_sub >= cnt)
         {
-            g_menu_sub = (delta < 0) ? (uint8_t)(cnt - 1) : 0;
+            menu_sub = (delta < 0) ? (uint8_t)(cnt - 1) : 0;
         }
         break;
     }
 
     case MENU_STATE_EDIT:
     {
-        /* 旋转: 修改阈值 */
+        /* 旋转: 修改阈值 (加锁保护) */
         volatile int16_t *p = _get_thresh_ptr();
-        if (delta < 0)   *p -= 1;
-        else              *p += 1;
-        _clamp_thresh(p);
+        if (osMutexWait(ThreshMutexHandle, 50) == osOK) {
+            if (delta < 0)   *p -= 1;
+            else              *p += 1;
+            _clamp_thresh(p);
+            osMutexRelease(ThreshMutexHandle);
+        }
         break;
     }
 
@@ -216,31 +222,31 @@ static void _Menu_HandleRotate(int32_t delta)
  */
 static void _Menu_HandleShortPress(void)
 {
-    switch (g_menu_state)
+    switch (menu_state)
     {
     case MENU_STATE_SUMMARY:
-        g_menu_state = MENU_STATE_MONITOR;
+        menu_state = MENU_STATE_MONITOR;
         break;
 
     case MENU_STATE_MONITOR:
-        g_menu_state  = MENU_STATE_LIST;
-        g_menu_scroll = 0;
-        g_menu_item   = 0;
+        menu_state  = MENU_STATE_LIST;
+        menu_scroll = 0;
+        menu_item   = 0;
         break;
 
     case MENU_STATE_LIST:
-        g_menu_state = MENU_STATE_SUB;
-        g_menu_sub   = 0;
+        menu_state = MENU_STATE_SUB;
+        menu_sub   = 0;
         break;
 
     case MENU_STATE_SUB:
-        g_menu_state = MENU_STATE_EDIT;
+        menu_state = MENU_STATE_EDIT;
         break;
 
     case MENU_STATE_EDIT:
         /* 修改完成 → 进入摘要 */
         Flash_Save();
-        g_menu_state  = MENU_STATE_SUMMARY;
+        menu_state  = MENU_STATE_SUMMARY;
         _summary_tick = osKernelSysTick();
         break;
 
@@ -259,13 +265,13 @@ static void _Menu_HandleLongPress(uint32_t held_ms)
     {
         /* 长按2s: 清除报警 */
         Alert_Clear();
-        g_menu_state = MENU_STATE_MONITOR;
+        menu_state = MENU_STATE_MONITOR;
     }
     else
     {
         /* 超长按10s: 恢复出厂阈值 */
         Flash_Reset(); 
-        g_menu_state = MENU_STATE_MONITOR;
+        menu_state = MENU_STATE_MONITOR;
     }
 }
 
@@ -275,15 +281,27 @@ static void _Menu_HandleLongPress(uint32_t held_ms)
 
 void Menu_Init(void)
 {
-    BUZZER_OFF;
-    Encoder_Init();
     osDelay(100);
 
     _enc_val      = (int32_t)Encoder_GetCount();
-    g_menu_state  = MENU_STATE_MONITOR;
-    g_menu_item   = 0;
-    g_menu_sub    = 0;
-    g_menu_scroll = 0;
+    menu_state  = MENU_STATE_MONITOR;
+    menu_item   = 0;
+    menu_sub    = 0;
+    menu_scroll = 0;
+}
+
+/* ---- 发送菜单状态到队列 ---- */
+static void _Menu_SendState(void)
+{
+    MenuState_t data;
+    data.state    = menu_state;
+    data.item     = menu_item;
+    data.sub      = menu_sub;
+    data.reserved = 0;
+    data.scroll   = menu_scroll;
+    if (osMessagePut(MenuStateQueueHandle, (uint32_t)&data, 0) == osOK) {
+        osSemaphoreRelease(MenuStateSemHandle);
+    }
 }
 
 void MenuTask_Run(void)
@@ -294,11 +312,12 @@ void MenuTask_Run(void)
     _enc_val = new_val;
 
     /* ---- 摘要自动退出 ---- */
-    if (g_menu_state == MENU_STATE_SUMMARY)
+    if (menu_state == MENU_STATE_SUMMARY)
     {
         if ((osKernelSysTick() - _summary_tick) >= SUMMARY_TIMEOUT_MS)
         {
-            g_menu_state = MENU_STATE_MONITOR;
+            menu_state = MENU_STATE_MONITOR;
+            _Menu_SendState();
         }
     }
 
@@ -306,6 +325,7 @@ void MenuTask_Run(void)
     if (delta != 0)
     {
         _Menu_HandleRotate(delta);
+        _Menu_SendState();
     }
 
     /* ---- 按键检测 (边沿检测) ---- */
@@ -322,10 +342,15 @@ void MenuTask_Run(void)
     {
         uint32_t held_ms = osKernelSysTick() - _btn_press_tick;
 
-        if (held_ms < BTN_SHORT_MS)
-            _Menu_HandleShortPress();
-        else
-            _Menu_HandleLongPress(held_ms);
+        /* 软件消抖：按压时间小于 50ms 视为抖动，忽略 */
+        if (held_ms >= 50)
+        {
+            if (held_ms < BTN_SHORT_MS)
+                _Menu_HandleShortPress();
+            else
+                _Menu_HandleLongPress(held_ms);
+            _Menu_SendState();
+        }
     }
 
     _btn_last = btn_now;

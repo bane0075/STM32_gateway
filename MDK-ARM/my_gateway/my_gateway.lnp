@@ -33,6 +33,7 @@
 "my_gateway\modbus.o"
 "my_gateway\bsp_buzzer.o"
 "my_gateway\bsp_w25qxx.o"
+"my_gateway\bsp_printf.o"
 "my_gateway\croutine.o"
 "my_gateway\event_groups.o"
 "my_gateway\list.o"
