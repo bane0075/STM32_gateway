@@ -63,10 +63,10 @@ static const uint8_t _sub_count[MENU_ITEM_COUNT] = { 3, 3, 3, 1, 1 };
 /* ============================================================
  * 全局变量 (DisplayTask 读)
  * ============================================================ */
-volatile uint8_t  menu_state  = MENU_STATE_MONITOR;
-volatile uint8_t  menu_item   = 0;
-volatile uint8_t  menu_sub    = 0;
-volatile int16_t  menu_scroll = 0;
+static volatile uint8_t  menu_state  = MENU_STATE_MONITOR;
+static volatile uint8_t  menu_item   = 0;
+static volatile uint8_t  menu_sub    = 0;
+static volatile int16_t  menu_scroll = 0;
 
 /* ============================================================
  * 模块内部状态
@@ -101,40 +101,40 @@ static volatile int16_t *_get_thresh_ptr(void)
     {
         switch (menu_sub)
         {
-            case MENU_SUB_HIGH:       return &thresh_temp_high;
-            case MENU_SUB_LOW:        return &thresh_temp_low;
-            case MENU_SUB_HYSTERESIS: return &hysteresis_temp;
+            case MENU_SUB_HIGH:       return &g_thresh.temp_high;
+            case MENU_SUB_LOW:        return &g_thresh.temp_low;
+            case MENU_SUB_HYSTERESIS: return &g_thresh.hysteresis_temp;
         }
     }
     else if (menu_item == MENU_ITEM_HUMID)
     {
         switch (menu_sub)
         {
-            case MENU_SUB_HIGH:       return &thresh_humid_high;
-            case MENU_SUB_LOW:        return &thresh_humid_low;
-            case MENU_SUB_HYSTERESIS: return &hysteresis_humid;
+            case MENU_SUB_HIGH:       return &g_thresh.humid_high;
+            case MENU_SUB_LOW:        return &g_thresh.humid_low;
+            case MENU_SUB_HYSTERESIS: return &g_thresh.hysteresis_humid;
         }
     }
     else if (menu_item == MENU_ITEM_LIGHT)
     {
         switch (menu_sub)
         {
-            case MENU_SUB_HIGH:       return &thresh_light_high;
-            case MENU_SUB_LOW:        return &thresh_light_low;
-            case MENU_SUB_HYSTERESIS: return &hysteresis_light;
+            case MENU_SUB_HIGH:       return &g_thresh.light_high;
+            case MENU_SUB_LOW:        return &g_thresh.light_low;
+            case MENU_SUB_HYSTERESIS: return &g_thresh.hysteresis_light;
         }
     }
     else if (menu_item == MENU_ITEM_ALARM)
     {
-        return &thresh_alarm_delay;
+        return &g_thresh.alarm_delay;
     }
     else if (menu_item == MENU_ITEM_BUZZER)
     {
-        return &thresh_buzzer_len;
+        return &g_thresh.buzzer_len;
     }
 
     /* 默认安全返回 */
-    return &thresh_temp_high;
+    return &g_thresh.temp_high;
 }
 
 /**

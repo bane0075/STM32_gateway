@@ -22,9 +22,7 @@
 #define ALARM_MODE_LIMIT   1   /* 越限，断续响 */
 #define ALARM_MODE_SOLID   2   /* 设备/数值失效，长响 */
 
-/* 报警状态 (定义在 app_alert.c, 通过队列传递给 DisplayTask) */
-extern volatile uint8_t alarm_active;   /* 0=无报警, 1=报警中 */
-extern volatile uint8_t alarm_mode;     /* ALARM_MODE_OFF/LIMIT/SOLID */
+/* 报警状态 (仅 app_alert.c 内部使用, 通过队列传递给 DisplayTask) */
 
 /* 前向声明 SensorData_t (定义在 app_sensor.h) */
 struct SensorData_t;

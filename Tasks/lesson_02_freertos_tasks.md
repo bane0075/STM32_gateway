@@ -408,3 +408,9 @@ volatile int16_t thresh_temp_high = DEFAULT_TEMP_HIGH;
 - RS485 半双工切换时序
 - CRC16 两种实现对比
 - 双重超时机制的工程考量
+
+
+操作系统层
+应用层
+硬件驱动层
+更底层......

@@ -87,7 +87,7 @@
 │ app_sensor.c/h     — 传感器采集/校验       │
 │ app_display.c/h    — 显示任务(含报警灯)    │
 │ app_menu.c/h       — 菜单状态/编码器任务   │
-│ app_alert.c/h      — 报警检测(含回差/蜂鸣器)│
+│ app_alert.c/h      — 报警检测(含回差)        │
 │ app_threshold.c/h  — 阈值管理             │
 │ app_flash.c/h      — W25Q64 阈值持久化     │
 ├──────────────────────────────────────────┤
@@ -115,7 +115,7 @@
 | **模块头文件只声明自己** | `app_alert.h` 只声明 `Alert_Process`，不声明别的模块变量 |
 | **谁用谁的 → include 谁的头文件** | `app_alert.c` 要读传感器数据 → `#include "app_sensor.h"` |
 | **数据只通过队列流动** | 不再用全局变量跨任务共享，发送方填结构体入队，接收方解包到本地缓存 |
-| **阈值读写加锁** | 所有 `thresh_*` / `hysteresis_*` 读写必须用 `ThreshMutex` 保护 |
+| **阈值读写加锁** | 所有 `g_thresh.*` 读写必须用 `ThreshMutex` 保护 |
 | **USER CODE 区** | 自定义代码只写在 `USER CODE BEGIN/END` 之间 |
 | **CubeMX 文件不改** | 引脚/时钟/外设配置 → 去CubeMX里改 |
 
@@ -149,7 +149,7 @@
                            │
 ┌──────────────────────────┬───────────────────────────────────┐
 │                   EncoderTask                              │
-│ 读取编码器 → 修改 menu_* / thresh_*                   │
+│ 读取编码器 → 修改 menu_state / g_thresh               │
 │ osMessagePut(MenuStateQueue) + osSemaphoreRelease(Sem)    │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -310,9 +310,9 @@ Back in 5s...
 │               Alert_Process(&_sensor_data)                    │           │
 │                        │                                     │           │
 │               ↓ 读取 p_data-> 字段 (const)                     │           │
-│               ↓ 读取阈值 thresh_*, hysteresis_* (ThreshMutex) │           │
+│               ↓ 读取 g_thresh (ThreshMutex)                   │           │
 │               ↓ 判断 → 填充 AlarmState_t                       │           │
-│               ↓ _Buzzer_Drive() (GPIO操作蜂鸣器)             │           │
+           │
 │               ↓ osMessagePut(AlarmStateQueue)              │           │
 │               ↓ osSemaphoreRelease(AlarmStateSem)   ───┐   │           │
 └─────────────────────────────────────────────────────────│───│───────────┘
@@ -401,7 +401,7 @@ Back in 5s...
 | **SensorDataQueue** | 消息队列 + 二值信号量 | SensorTask → DisplayTask | 2 | 12B | `temp_raw(2B)` + `humid_raw(2B)` + `light_raw(4B)` + `sensor_ok(1B)` + `diag_sht30(1B)` + `diag_rs485(1B)` + `diag_light(1B)` |
 | **AlarmStateQueue** | 消息队列 + 二值信号量 | SensorTask → DisplayTask | 2 | 2B | `active(1B)` + `mode(1B)` |
 | **MenuStateQueue** | 消息队列 + 二值信号量 | EncoderTask → DisplayTask | 2 | 8B | `state(1B)` + `item(1B)` + `sub(1B)` + `reserved(1B)` + `scroll(2B)` |
-| **ThreshMutex** | 互斥量 | EncoderTask写, Alert/Display/Flash读写 | — | — | 保护 thresh_*, hysteresis_* 原子读写 |
+| **ThreshMutex** | 互斥量 | EncoderTask写, Sensor/Display/Flash读写 | — | — | 保护 g_thresh 结构体原子读写 |
 
 ### 全局变量读写关系
 
@@ -409,8 +409,7 @@ Back in 5s...
 
 | 变量 | 所属模块(.c) | 写者 | 读者 | 同步方式 |
 |:---|---|:---|:---|:---|
-| `thresh_*` (8个) | app_threshold | EncoderTask | AlertTask, DisplayTask, FlashTask | ThreshMutex |
-| `hysteresis_*` (3个) | app_threshold | EncoderTask | AlertTask, DisplayTask, FlashTask | ThreshMutex |
+| `g_thresh` (Thresh_t, 12字段) | app_threshold | EncoderTask | SensorTask(Alert), DisplayTask, FlashTask | ThreshMutex |
 
 **队列数据流（非全局变量，仅供理解）：**
 
@@ -510,8 +509,8 @@ my_gateway/
 │       ├── app_sensor.c/h     → 传感器采集/数据校验
 │       ├── app_display.c/h    → 显示任务(正常/菜单/报警灯)
 │       ├── app_menu.c/h       → 菜单状态/编码器任务逻辑
-│       ├── app_alert.c/h      → 报警检测（回差+蜂鸣器驱动）
-│       ├── app_threshold.c/h  → 阈值管理（全局阈值变量）
+│       ├── app_alert.c/h      → 报警检测（回差判断，蜂鸣器由Display控制）
+│       ├── app_threshold.c/h  → 阈值管理（Thresh_t 结构体）
 │       └── app_flash.c/h      → W25Q64 阈值掉电保存
 └── MDK-ARM/
     └── my_gateway.uvprojx    → Keil 工程文件

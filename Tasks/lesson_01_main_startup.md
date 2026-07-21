@@ -234,7 +234,7 @@ while (1) { }
 
 ---
 
-## 附加：printf 重定向
+## 附加：
 
 ```c
 int fputc(int ch, FILE *f)

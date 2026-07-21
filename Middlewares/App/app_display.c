@@ -17,6 +17,7 @@
 #include "app_display.h"
 #include "app_menu.h"
 #include "bsp_oled.h"
+#include "bsp_buzzer.h"
 #include "app_sensor.h"
 #include "app_threshold.h"
 #include "app_alert.h"
@@ -38,24 +39,24 @@ typedef struct {
 /* [item][sub] 查找表 */
 static const SubItemInfo _sub_info[MENU_ITEM_COUNT][MENU_SUB_COUNT_MAX] = {
     /* MENU_ITEM_TEMP: 高/低/回差 */
-    { { &thresh_temp_high,   "C"   },
-      { &thresh_temp_low,    "C"   },
-      { &hysteresis_temp,    "C"   } },
+    { { &g_thresh.temp_high,   "C"   },
+      { &g_thresh.temp_low,    "C"   },
+      { &g_thresh.hysteresis_temp,    "C"   } },
     /* MENU_ITEM_HUMID: 高/低/回差 */
-    { { &thresh_humid_high,  "%"   },
-      { &thresh_humid_low,   "%"   },
-      { &hysteresis_humid,   "%"   } },
+    { { &g_thresh.humid_high,  "%"   },
+      { &g_thresh.humid_low,   "%"   },
+      { &g_thresh.hysteresis_humid,   "%"   } },
     /* MENU_ITEM_LIGHT: 高/低/回差 */
-    { { &thresh_light_high,  "lux" },
-      { &thresh_light_low,   "lux" },
-      { &hysteresis_light,   "lux" } },
+    { { &g_thresh.light_high,  "lux" },
+      { &g_thresh.light_low,   "lux" },
+      { &g_thresh.hysteresis_light,   "lux" } },
     /* MENU_ITEM_ALARM: 只有1个子项(Delay) */
-    { { &thresh_alarm_delay, "x100ms" },
-      { &thresh_alarm_delay, "x100ms" },
+    { { &g_thresh.alarm_delay, "x100ms" },
+      { &g_thresh.alarm_delay, "x100ms" },
       { NULL,                   ""       } },
     /* MENU_ITEM_BUZZER: 只有1个子项(Length) */
-    { { &thresh_buzzer_len,  "x100ms" },
-      { &thresh_buzzer_len,  "x100ms" },
+    { { &g_thresh.buzzer_len,  "x100ms" },
+      { &g_thresh.buzzer_len,  "x100ms" },
       { NULL,                   ""       } },
 };
 
@@ -190,6 +191,20 @@ void DisplayTask_Run(void) {
                 _disp_alarm = *p_alarm;   /* 拷贝到本地缓存 */
             }
         }
+    }
+
+    // 3.5 根据报警模式驱动蜂鸣器（输出动作归输出层）
+    if (_disp_alarm.mode == ALARM_MODE_LIMIT)
+    {
+        BUZZER_TOGGLE;     /* 越限: 断续响 */
+    }
+    else if (_disp_alarm.mode == ALARM_MODE_SOLID)
+    {
+        BUZZER_ON;         /* 失效: 长响 */
+    }
+    else
+    {
+        BUZZER_OFF;        /* 正常: 不响 */
     }
 
     // 4. 根据菜单状态绘制对应画面（使用本地缓存）

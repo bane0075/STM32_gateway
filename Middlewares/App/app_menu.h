@@ -47,12 +47,7 @@
 #define MENU_SUB_HYSTERESIS   2  /* 回差(仅温湿度有) */
 #define MENU_SUB_COUNT_MAX    3  /* 子项最大数 */
 
-/* ---- 全局变量 (app_menu.c 定义, DisplayTask 读) ---- */
-
-extern volatile uint8_t menu_state;   /* 当前菜单层级 (0~4) */
-extern volatile uint8_t menu_item;    /* 当前检测项 (0~3) */
-extern volatile uint8_t menu_sub;     /* 当前子项 (0~2) */
-extern volatile int16_t menu_scroll;  /* 列表滚动偏移(显示用) */
+/* 菜单状态变量 (仅 app_menu.c 内部使用, 通过队列传递给 DisplayTask) */
 
 /* ---- 函数 ---- */
 void Menu_Init(void);

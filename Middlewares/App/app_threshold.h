@@ -35,20 +35,24 @@
 #define DEFAULT_HYSTERESIS_HUMID  20    /* 2.0% */
 #define DEFAULT_HYSTERESIS_LIGHT  10    /* 10 lux */
 
-/* 阈值变量 (EncoderTask 写, AlertTask/DisplayTask 读) */
-extern volatile int16_t thresh_temp_high;
-extern volatile int16_t thresh_temp_low;
-extern volatile int16_t thresh_humid_high;
-extern volatile int16_t thresh_humid_low;
-extern volatile int16_t thresh_alarm_delay;
-extern volatile int16_t thresh_buzzer_len;
-extern volatile int16_t thresh_light_high;
-extern volatile int16_t thresh_light_low;
+/* 阈值结构体 — 集中管理所有阈值和回差参数 */
+typedef struct {
+    int16_t temp_high;          /* 温度高阈值 */
+    int16_t temp_low;           /* 温度低阈值 */
+    int16_t humid_high;         /* 湿度高阈值 */
+    int16_t humid_low;          /* 湿度低阈值 */
+    int16_t light_high;         /* 光照高阈值 */
+    int16_t light_low;          /* 光照低阈值 */
+    int16_t alarm_delay;        /* 报警延时 */
+    int16_t buzzer_len;         /* 蜂鸣时长 */
+    int16_t reserved;           /* 对齐占位 (Flash 布局兼容), 永远为 0 */
+    int16_t hysteresis_temp;    /* 温度回差 */
+    int16_t hysteresis_humid;   /* 湿度回差 */
+    int16_t hysteresis_light;   /* 光照回差 */
+} Thresh_t;
 
-/* 回差变量 (EncoderTask 写, AlertTask/DisplayTask 读) */
-extern volatile int16_t hysteresis_temp;
-extern volatile int16_t hysteresis_humid;
-extern volatile int16_t hysteresis_light;
+/* 全局阈值实例 (EncoderTask 写, AlertTask/DisplayTask 读, 受 ThreshMutex 保护) */
+extern volatile Thresh_t g_thresh;
 
 /* 恢复所有阈值为出厂默认值 */
 void Threshold_Reset(void);

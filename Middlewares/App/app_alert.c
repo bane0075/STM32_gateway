@@ -1,7 +1,7 @@
 /*
  * app_alert.c
  *
- * 报警检测模块 — 温湿度/光照度越限检测 + 蜂鸣器控制
+ * 报警检测模块 — 温湿度/光照度越限检测（蜂鸣器由 DisplayTask 控制）
  *
  * 通信机制: 队列(AlarmStateQueue) + 信号量(AlarmStateSem)
  *   Alert_Process/Alert_Clear → 填充 AlarmState_t → 队列发送 + 信号量通知
@@ -12,14 +12,13 @@
 #include "app_alert.h"
 #include "app_sensor.h"
 #include "app_threshold.h"
-#include "bsp_buzzer.h"
 #include "cmsis_os.h"
 
 /* ============================================================
  * 报警状态 (SensorTask 写, 通过队列传递给 DisplayTask)
  * ============================================================ */
-volatile uint8_t alarm_mode   = ALARM_MODE_OFF;
-volatile uint8_t alarm_active = 0;     /* 1=有任何报警 */
+static volatile uint8_t alarm_mode   = ALARM_MODE_OFF;
+static volatile uint8_t alarm_active = 0;     /* 1=有任何报警 */
 
 /* ============================================================
  * 内部函数 — 报警检测
@@ -56,37 +55,37 @@ static void _Alert_Check(const SensorData_t *p_data)
     {
         /* 已报警: 高阈值降低回差, 低阈值提高回差 → 阈值内缩, 防止频繁切换 */
         t_high = alarm_active
-            ? (thresh_temp_high - hysteresis_temp)
-            : thresh_temp_high;
+            ? (g_thresh.temp_high - g_thresh.hysteresis_temp)
+            : g_thresh.temp_high;
         t_low  = alarm_active
-            ? (thresh_temp_low  + hysteresis_temp)
-            : thresh_temp_low;
+            ? (g_thresh.temp_low  + g_thresh.hysteresis_temp)
+            : g_thresh.temp_low;
 
         h_high = alarm_active
-            ? (thresh_humid_high - hysteresis_humid)
-            : thresh_humid_high;
+            ? (g_thresh.humid_high - g_thresh.hysteresis_humid)
+            : g_thresh.humid_high;
         h_low  = alarm_active
-            ? (thresh_humid_low  + hysteresis_humid)
-            : thresh_humid_low;
+            ? (g_thresh.humid_low  + g_thresh.hysteresis_humid)
+            : g_thresh.humid_low;
 
         l_high = alarm_active
-            ? (thresh_light_high - hysteresis_light)
-            : thresh_light_high;
+            ? (g_thresh.light_high - g_thresh.hysteresis_light)
+            : g_thresh.light_high;
         l_low  = alarm_active
-            ? (thresh_light_low  + hysteresis_light)
-            : thresh_light_low;
+            ? (g_thresh.light_low  + g_thresh.hysteresis_light)
+            : g_thresh.light_low;
 
         osMutexRelease(ThreshMutexHandle);
     }
     else
     {
         /* 加锁失败, 用当前快照 (volatile 保证可见性) */
-        t_high = alarm_active ? (thresh_temp_high - hysteresis_temp) : thresh_temp_high;
-        t_low  = alarm_active ? (thresh_temp_low  + hysteresis_temp) : thresh_temp_low;
-        h_high = alarm_active ? (thresh_humid_high - hysteresis_humid) : thresh_humid_high;
-        h_low  = alarm_active ? (thresh_humid_low  + hysteresis_humid) : thresh_humid_low;
-        l_high = alarm_active ? (thresh_light_high - hysteresis_light) : thresh_light_high;
-        l_low  = alarm_active ? (thresh_light_low  + hysteresis_light) : thresh_light_low;
+        t_high = alarm_active ? (g_thresh.temp_high - g_thresh.hysteresis_temp) : g_thresh.temp_high;
+        t_low  = alarm_active ? (g_thresh.temp_low  + g_thresh.hysteresis_temp) : g_thresh.temp_low;
+        h_high = alarm_active ? (g_thresh.humid_high - g_thresh.hysteresis_humid) : g_thresh.humid_high;
+        h_low  = alarm_active ? (g_thresh.humid_low  + g_thresh.hysteresis_humid) : g_thresh.humid_low;
+        l_high = alarm_active ? (g_thresh.light_high - g_thresh.hysteresis_light) : g_thresh.light_high;
+        l_low  = alarm_active ? (g_thresh.light_low  + g_thresh.hysteresis_light) : g_thresh.light_low;
     }
 
     int32_t l_val = (int32_t)(p_data->light_raw / 1000U);
@@ -103,33 +102,6 @@ static void _Alert_Check(const SensorData_t *p_data)
     {
         alarm_mode   = ALARM_MODE_OFF;
         alarm_active = 0;
-    }
-}
-
-/* ============================================================
- * 蜂鸣器驱动
- * ============================================================ */
-
-/**
- * @brief  根据报警模式驱动蜂鸣器
- *
- * OFF   → 关闭
- * LIMIT → 翻转 (断续响, 需要周期性调用)
- * SOLID → 常开 (长响)
- */
-static void _Buzzer_Drive(void)
-{
-    if (alarm_mode == ALARM_MODE_LIMIT)
-    {
-        BUZZER_TOGGLE;     /* 越限: 断续响 */
-    }
-    else if (alarm_mode == ALARM_MODE_SOLID)
-    {
-        BUZZER_ON;         /* 失效: 长响 */
-    }
-    else
-    {
-        BUZZER_OFF;        /* 正常: 不响 */
     }
 }
 
@@ -156,7 +128,6 @@ static void _Alert_SendState(void)
 void Alert_Process(const SensorData_t *p_data)
 {
     _Alert_Check(p_data);
-    _Buzzer_Drive();
     _Alert_SendState();
 }
 
@@ -168,6 +139,5 @@ void Alert_Clear(void)
 {
     alarm_active = 0;
     alarm_mode   = ALARM_MODE_OFF;
-    BUZZER_OFF;
     _Alert_SendState();
 }

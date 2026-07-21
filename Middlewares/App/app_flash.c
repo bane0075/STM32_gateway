@@ -32,46 +32,25 @@ typedef struct {
 } FlashData_t;
 
 /*
- * _pack() — 把全局阈值变量打包到 Flash 结构体
+ * _pack() — 把全局阈值结构体打包到 Flash 结构体
  *
- * 【教学：为什么手动一个个赋值，而不是 memcpy?】
- *   - 变量顺序固定，以后增减字段不会错乱
- *   - 编译器不会在结构体里塞 padding（对齐填充）
- *   - 可读性好，一眼看出哪个索引对应哪个阈值
+ * 【教学：为什么现在可以用 memcpy 了？】
+ *   Thresh_t 结构体 = 12 个 int16_t 连续排列，与 FlashData_t.data[12] 布局完全一致。
+ *   reserved 字段天然对应 data[8]（永远为 0），不需要手动单独赋值。
+ *   结构体无 padding（全部 int16_t），memcpy 安全且更简洁。
  */
 static void _pack(FlashData_t *d)
 {
-    d->magic      = FLASH_MAGIC;
-    d->data[0]    = (uint16_t)thresh_temp_high;
-    d->data[1]    = (uint16_t)thresh_temp_low;
-    d->data[2]    = (uint16_t)thresh_humid_high;
-    d->data[3]    = (uint16_t)thresh_humid_low;
-    d->data[4]    = (uint16_t)thresh_light_high;
-    d->data[5]    = (uint16_t)thresh_light_low;
-    d->data[6]    = (uint16_t)thresh_alarm_delay;
-    d->data[7]    = (uint16_t)thresh_buzzer_len;
-    d->data[8]    = 0;                         /* 预留 */
-    d->data[9]    = (uint16_t)hysteresis_temp;
-    d->data[10]   = (uint16_t)hysteresis_humid;
-    d->data[11]   = (uint16_t)hysteresis_light;
+    d->magic = FLASH_MAGIC;
+    memcpy(d->data, (const void *)&g_thresh, sizeof(g_thresh));
 }
 
 /*
- * _unpack() — 反向：从 Flash 结构体恢复到全局阈值变量
+ * _unpack() — 反向：从 Flash 结构体恢复到全局阈值结构体
  */
 static void _unpack(const FlashData_t *d)
 {
-    thresh_temp_high     = (int16_t)d->data[0];
-    thresh_temp_low      = (int16_t)d->data[1];
-    thresh_humid_high    = (int16_t)d->data[2];
-    thresh_humid_low     = (int16_t)d->data[3];
-    thresh_light_high    = (int16_t)d->data[4];
-    thresh_light_low     = (int16_t)d->data[5];
-    thresh_alarm_delay    = (int16_t)d->data[6];
-    thresh_buzzer_len     = (int16_t)d->data[7];
-    hysteresis_temp      = (int16_t)d->data[9];
-    hysteresis_humid     = (int16_t)d->data[10];
-    hysteresis_light     = (int16_t)d->data[11];
+    memcpy((void *)&g_thresh, d->data, sizeof(g_thresh));
 }
 
 /*
