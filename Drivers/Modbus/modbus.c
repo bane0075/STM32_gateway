@@ -180,8 +180,8 @@ uint8_t Modbus_Transceive(uint8_t *tx_buf, uint8_t tx_len,
             }
         }
 
-        /* 帧间隔超时: 50ms 无新字节 → 帧结束 */
-        if (count > 0 && (HAL_GetTick() - last_byte_time) > 50)
+        /* 帧间隔超时: t3.5 无新字节 → 帧结束 (标准 Modbus RTU) */
+        if (count > 0 && (HAL_GetTick() - last_byte_time) > MODBUS_T35_MS)
             break;
 
         /* 绝对超时: 800ms → 放弃 */
@@ -310,10 +310,10 @@ int Modbus_Get_Light(uint32_t *lux_raw)
     /* ---- 构建问询帧 ---- */
     tx[0] = MODBUS_LIGHT_ADDR;
     tx[1] = 0x03;
-    tx[2] = (uint8_t)((MODBUS_LIGHT_REG_START >> 8) & 0xFF);
-    tx[3] = (uint8_t)(MODBUS_LIGHT_REG_START & 0xFF);
-    tx[4] = (uint8_t)((MODBUS_LIGHT_REG_COUNT >> 8) & 0xFF);
-    tx[5] = (uint8_t)(MODBUS_LIGHT_REG_COUNT & 0xFF);
+    tx[2] = MODBUS_LIGHT_REG_START_H;
+    tx[3] = MODBUS_LIGHT_REG_START_L;
+    tx[4] = MODBUS_LIGHT_REG_COUNT_H;
+    tx[5] = MODBUS_LIGHT_REG_COUNT_L;
 
     crc = CRC16_Modbus(tx, 6, 0);
     tx[6] = (uint8_t)(crc & 0xFF);
@@ -330,6 +330,7 @@ int Modbus_Get_Light(uint32_t *lux_raw)
         return 0;
 
     /* ---- 解析 32 位光照值 ---- */
+    /* 寄存器0x0002 → 高16位, 寄存器0x0003 → 低16位 */
     uint16_t reg_high = (uint16_t)((rx[3] << 8) | rx[4]);
     uint16_t reg_low  = (uint16_t)((rx[5] << 8) | rx[6]);
     *lux_raw = ((uint32_t)reg_high << 16) | (uint32_t)reg_low;

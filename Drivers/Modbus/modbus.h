@@ -31,10 +31,27 @@
  * 用户需根据实际传感器修改的参数
  * ============================================================ */
 
+/* ---- UART 波特率 ---- */
+#define MODBUS_UART_BAUDRATE     9600   /* 与 CubeMX 配置保持一致 */
+
+/* ---- t3.5 字符间隔 (标准 Modbus RTU) ---- */
+/* 1 个字符 = 10 bits (1起始 + 8数据 + 1停止) */
+/* t3.5 = 3.5 * 字符时间 = 3.5 * (10 / baudrate) 秒 = (35 * 1000) / baudrate 毫秒 */
+/* 向上取整确保至少 1ms，避免小于 1ms 导致 HAL_GetTick 无法识别 */
+#define MODBUS_T35_MS            (((35 * 1000) + (MODBUS_UART_BAUDRATE - 1)) / MODBUS_UART_BAUDRATE)
+
 /* B-RS-L30 光照度传感器 (从机 ID=2) */
 #define MODBUS_LIGHT_ADDR        0x02
-#define MODBUS_LIGHT_REG_START   0x0002   /* 起始寄存器: 偏移2(高16位) */
-#define MODBUS_LIGHT_REG_COUNT   0x0002   /* 读2个寄存器 */
+
+/* 光照起始寄存器地址 (高字节在前) */
+/* 0x0002 起, 读2个寄存器拼接为32位值 */
+#define MODBUS_LIGHT_REG_START_H   0x00
+#define MODBUS_LIGHT_REG_START_L   0x02
+
+/* 读取的寄存器数量 (高字节在前) */
+#define MODBUS_LIGHT_REG_COUNT_H   0x00
+#define MODBUS_LIGHT_REG_COUNT_L   0x02
+
 #define MODBUS_LIGHT_RESP_LEN    9        /* 响应9字节 */
 
 /* 从机地址 */

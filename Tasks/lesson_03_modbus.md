@@ -79,24 +79,39 @@ tx[7] = (uint8_t)(crc >> 8);   // CRC高字节
 ### 1.2 读光照度 (Modbus_Get_Light)
 
 ```c
-tx[0] = MODBUS_LIGHT_ADDR;     // 0x02 = 光照传感器地址
-tx[1] = 0x03;                  // 功能码: 读保持寄存器
-tx[2] = 0x00;                  // 起始寄存器高字节
-tx[3] = 0x00;                  // 起始寄存器低字节
-tx[4] = 0x00;                  // 寄存器数量高字节
-tx[5] = 0x01;                  // 寄存器数量低字节 = 1 个寄存器
+// 宏定义 (在 modbus.h 中)
+#define MODBUS_LIGHT_ADDR           0x02
+#define MODBUS_LIGHT_REG_START_H    0x00
+#define MODBUS_LIGHT_REG_START_L    0x02    // 起始寄存器 0x0002
+#define MODBUS_LIGHT_REG_COUNT_H    0x00
+#define MODBUS_LIGHT_REG_COUNT_L    0x02    // 读 2 个寄存器 (拼成 32 位值)
+
+// 构建问询帧
+tx[0] = MODBUS_LIGHT_ADDR;          // 0x02 = 光照传感器地址
+tx[1] = 0x03;                       // 功能码: 读保持寄存器
+tx[2] = MODBUS_LIGHT_REG_START_H;   // 起始寄存器高字节: 0x00
+tx[3] = MODBUS_LIGHT_REG_START_L;   // 起始寄存器低字节: 0x02
+tx[4] = MODBUS_LIGHT_REG_COUNT_H;   // 寄存器数量高字节: 0x00
+tx[5] = MODBUS_LIGHT_REG_COUNT_L;   // 寄存器数量低字节: 0x02
 crc = CRC16_Modbus(tx, 6, 0);
 tx[6] = (uint8_t)(crc & 0xFF);
 tx[7] = (uint8_t)(crc >> 8);
 ```
 
-从站回答 7 字节：
+从站回答 9 字节：
 
 ```
-┌──────┬──────┬──────┬──────┬──────┬───────┬───────┐
-│ 0x02 │ 0x03 │ 0x02 │ luxH │ luxL │CRC_lo │CRC_hi │
-│从站  │读寄存│字节数│光照高│光照低│       │       │
-└──────┴──────┴──────┴──────┴──────┴───────┴───────┘
+┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬───────┬───────┐
+│ 0x02 │ 0x03 │ 0x04 │ hiH  │ hiL  │ loH  │ loL  │CRC_lo │CRC_hi │
+│从站  │读寄存│字节数│高16位│高16位│低16位│低16位│       │       │
+└──────┴──────┴──────┴──────┴──────┴──────┴──────┴───────┴───────┘
+```
+
+**解析方式**：两个 16 位寄存器拼成一个 32 位值
+```c
+uint16_t reg_high = (rx[3] << 8) | rx[4];   // 高16位
+uint16_t reg_low  = (rx[5] << 8) | rx[6];   // 低16位
+*lux_raw = ((uint32_t)reg_high << 16) | reg_low;   // 实际照度 = *lux_raw / 1000.0
 ```
 
 光照度原始值单位：**mlux（毫勒克斯）**，即 `sensor_light_raw / 1000 = 实际照度(lux)`。
