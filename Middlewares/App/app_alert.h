@@ -16,6 +16,7 @@
 #define __APP_ALERT_H
 
 #include <stdint.h>
+#include "app_sensor.h"
 
 /* 报警模式 (alarm_mode 取值) */
 #define ALARM_MODE_OFF     0   /* 在阈值内，不响 */
@@ -24,12 +25,9 @@
 
 /* 报警状态 (仅 app_alert.c 内部使用, 通过队列传递给 DisplayTask) */
 
-/* 前向声明 SensorData_t (定义在 app_sensor.h) */
-struct SensorData_t;
-
 /* 报警检测 + 蜂鸣器驱动 (在 SensorTask 中每次采集后调用)
  * 参数 p_data: 本次采集结果, 用于越限判断 */
-void Alert_Process(const struct SensorData_t *p_data);
+void Alert_Process(const SensorData_t *p_data);
 /* 强制清除报警 + 关蜂鸣器 (MenuTask 长按2s时调用) */
 void Alert_Clear(void);
 

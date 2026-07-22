@@ -103,13 +103,17 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   /* 硬件初始化 — 全部在 FreeRTOS 调度器启动前完成 */
+  printf("[MAIN] HW Init Start\n");
   Buzzer_Init();      /* 蜂鸣器: PB3 初始化为关闭 */
   Encoder_Init();     /* 编码器: TIM2 编码器模式启动 */
   W25Q_Init();        /* SPI Flash: W25Q64 CS 拉高 */
+  printf("[MAIN] Before Display_Init\n");
   Display_Init();     /* OLED: SSD1306 初始化 + 清屏 */
+  printf("[MAIN] After Display_Init\n");
 
   /* 打印模块初始化（裸机/FreeRTOS 双模式兼容） */
   Printf_Init();
+  printf("[MAIN] HW Init Done, Starting RTOS...\n");
 
   /* USER CODE END 2 */
 

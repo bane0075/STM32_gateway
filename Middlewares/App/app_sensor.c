@@ -34,7 +34,7 @@ static SensorData_t _sensor_data;   /* 采集结果 (SensorTask 独占) */
  * ============================================================ */
 static uint8_t  _sht30_fail_count  = 0;
 static uint8_t  _light_fail_count  = 0;
-static uint32_t _last_valid_light  = 0;      /* 光照滤波上次有效值 */
+/* _last_valid_light 已不再需要: light_raw 滤波直接写回保持 */
 
 /* ============================================================
  * 内部函数 (温湿度采集 / 光照度采集)
@@ -110,9 +110,8 @@ static void _Sensor_ReadLight(void)
     if (lux_raw > LIGHT_VALID_MIN)
     {
         _sensor_data.light_raw = lux_raw;
-        _last_valid_light = lux_raw;
     }
-    /* else: _sensor_data.light_raw 保持不变, 等效于沿用 _last_valid_light */
+    /* else: _sensor_data.light_raw 保持不变, 等效于沿用上次有效值 */
 }
 
 /* ============================================================

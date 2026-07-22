@@ -2,6 +2,21 @@ my_gateway\app_flash.o: ..\Middlewares\App\app_flash.c
 my_gateway\app_flash.o: ..\Middlewares\App\app_flash.h
 my_gateway\app_flash.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 my_gateway\app_flash.o: ..\Middlewares\App\app_threshold.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+my_gateway\app_flash.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+my_gateway\app_flash.o: ../Core/Inc/FreeRTOSConfig.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3/portmacro.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
 my_gateway\app_flash.o: ../Drivers/BSP/bsp_w25qxx.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
 my_gateway\app_flash.o: ../Core/Inc/stm32f1xx_hal_conf.h
@@ -16,7 +31,6 @@ my_gateway\app_flash.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
 my_gateway\app_flash.o: ../Drivers/CMSIS/Device/ST/STM32F1xx/Include/system_stm32f1xx.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-my_gateway\app_flash.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio_ex.h
@@ -32,4 +46,5 @@ my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_spi.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 my_gateway\app_flash.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
+my_gateway\app_flash.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 my_gateway\app_flash.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

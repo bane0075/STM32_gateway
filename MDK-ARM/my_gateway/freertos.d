@@ -45,6 +45,8 @@ my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.
 my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
 my_gateway\freertos.o: ../Middlewares/App/app_sensor.h
+my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 my_gateway\freertos.o: ../Middlewares/App/app_menu.h
+my_gateway\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 my_gateway\freertos.o: ../Middlewares/App/app_display.h
 my_gateway\freertos.o: ../Middlewares/App/app_flash.h

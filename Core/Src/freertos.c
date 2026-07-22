@@ -149,15 +149,15 @@ void MX_FREERTOS_Init(void) {
 
   /* Create the thread(s) */
   /* definition and creation of SensorTask */
-  osThreadDef(SensorTask, StartSensorTask, osPriorityNormal, 0, 256);
+  osThreadDef(SensorTask, StartSensorTask, osPriorityNormal, 0, 512);
   SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
 
   /* definition and creation of DisplayTask */
-  osThreadDef(DisplayTask, StartDisplayTask, osPriorityNormal, 0, 256);
+  osThreadDef(DisplayTask, StartDisplayTask, osPriorityNormal, 0, 512);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
 
   /* definition and creation of EncoderTask */
-  osThreadDef(EncoderTask, StartEncoderTask, osPriorityAboveNormal, 0, 256);
+  osThreadDef(EncoderTask, StartEncoderTask, osPriorityAboveNormal, 0, 512);
   EncoderTaskHandle = osThreadCreate(osThread(EncoderTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */

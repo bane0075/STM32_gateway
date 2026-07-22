@@ -157,8 +157,13 @@ static void _Draw_MenuSummary(void);
  * 显示任务主循环
  * ============================================================ */
 
+static uint32_t _run_cnt = 0;
 void DisplayTask_Run(void) {
     osEvent evt;
+    _run_cnt++;
+    if (_run_cnt % 10 == 0) {
+        printf("[DISP] Run %lu, state=%d\n", (unsigned long)_run_cnt, _disp_menu.state);
+    }
 
     // 1. 处理传感器数据（阻塞等待 100ms）
     if (osSemaphoreWait(SensorDataSemHandle, 100) == osOK) {
@@ -208,6 +213,7 @@ void DisplayTask_Run(void) {
     }
 
     // 4. 根据菜单状态绘制对应画面（使用本地缓存）
+    OLED_Clear();  /* 清空显示缓存，防止旧数据残留 */
     switch (_disp_menu.state) {
     case MENU_STATE_MONITOR:  _Draw_Monitor();  break;
     case MENU_STATE_LIST:     _Draw_MenuList(); break;
@@ -216,6 +222,7 @@ void DisplayTask_Run(void) {
     case MENU_STATE_SUMMARY:  _Draw_MenuSummary(); break;
     default:                  _Draw_Monitor();  break;
     }
+    OLED_Refresh(); /* 将显存推送到屏幕，必须调用否则不显示 */
 }
 
 /* ============================================================

@@ -33,3 +33,17 @@ my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 my_gateway\modbus.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 my_gateway\modbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 my_gateway\modbus.o: ../Core/Inc/usart.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+my_gateway\modbus.o: ../Core/Inc/FreeRTOSConfig.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3/portmacro.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
+my_gateway\modbus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h

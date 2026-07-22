@@ -49,3 +49,5 @@ extern osSemaphoreId SensorDataSemHandle;
 /* Alert_Process() 由 SensorTask 调用，直接传入采集结果指针 */
 
 #endif
+
+
