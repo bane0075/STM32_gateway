@@ -113,13 +113,10 @@ static const uint8_t Font6x8[][6] = {
 
 static void OLED_WriteCmd(uint8_t cmd)
 {
-    HAL_StatusTypeDef status = HAL_I2C_Mem_Write(&hi2c1, OLED_I2C_ADDR,
+    HAL_I2C_Mem_Write(&hi2c1, OLED_I2C_ADDR,
                       OLED_CTRL_CMD,
                       I2C_MEMADD_SIZE_8BIT,
                       &cmd, 1, 100);
-    if (status != HAL_OK) {
-        printf("[OLED] WriteCmd 0x%02X FAIL: %d\n", cmd, status);
-    }
 }
 
 static void OLED_WriteData(uint8_t data)
@@ -132,16 +129,7 @@ static void OLED_WriteData(uint8_t data)
 
 void OLED_Init(void)
 {
-    printf("[OLED] Init Start...\n");
-    
-    /* 强制复位 STM32 I2C 外设，解决按 Reset 导致的 I2C 总线锁死问题 */
-    printf("[OLED] Forcing I2C Peripheral Reset...\n");
-    __HAL_RCC_I2C1_FORCE_RESET();
-    HAL_Delay(10);
-    __HAL_RCC_I2C1_RELEASE_RESET();
-    HAL_Delay(10);
-    HAL_I2C_Init(&hi2c1);
-    HAL_Delay(50);
+    HAL_Delay(100);
 
     OLED_WriteCmd(0xAE);
     OLED_WriteCmd(0xD5); OLED_WriteCmd(0x80);
@@ -179,7 +167,7 @@ void OLED_Fill(void)
 
 void OLED_Refresh(void)
 {
-    uint8_t page;
+    uint8_t page, col;
 
     for (page = 0; page < OLED_PAGES; page++)
     {
@@ -187,14 +175,9 @@ void OLED_Refresh(void)
         OLED_WriteCmd(0x00);
         OLED_WriteCmd(0x10);
 
-        /* 一次性连续发送整页 128 字节数据，避免频繁起停 I2C 总线导致通信失败 */
-        HAL_StatusTypeDef status = HAL_I2C_Mem_Write(&hi2c1, OLED_I2C_ADDR,
-                          OLED_CTRL_DATA,
-                          I2C_MEMADD_SIZE_8BIT,
-                          &OLED_Buffer[page * OLED_WIDTH], OLED_WIDTH, 100);
-        if (status != HAL_OK) {
-            printf("[OLED] Refresh Page %d FAIL: %d\n", page, status);
-            break;
+        for (col = 0; col < OLED_WIDTH; col++)
+        {
+            OLED_WriteData(OLED_Buffer[page * OLED_WIDTH + col]);
         }
     }
 }

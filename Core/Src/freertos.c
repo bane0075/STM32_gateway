@@ -112,15 +112,15 @@ void MX_FREERTOS_Init(void) {
   /* Create the semaphores(s) */
   /* definition and creation of SensorDataSem */
   osSemaphoreDef(SensorDataSem);
-  SensorDataSemHandle = osSemaphoreCreate(osSemaphore(SensorDataSem), 0);
+  SensorDataSemHandle = osSemaphoreCreate(osSemaphore(SensorDataSem), 1);
 
   /* definition and creation of MenuStateSem */
   osSemaphoreDef(MenuStateSem);
-  MenuStateSemHandle = osSemaphoreCreate(osSemaphore(MenuStateSem), 0);
+  MenuStateSemHandle = osSemaphoreCreate(osSemaphore(MenuStateSem), 1);
 
   /* definition and creation of AlarmStateSem */
   osSemaphoreDef(AlarmStateSem);
-  AlarmStateSemHandle = osSemaphoreCreate(osSemaphore(AlarmStateSem), 0);
+  AlarmStateSemHandle = osSemaphoreCreate(osSemaphore(AlarmStateSem), 1);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
@@ -149,15 +149,15 @@ void MX_FREERTOS_Init(void) {
 
   /* Create the thread(s) */
   /* definition and creation of SensorTask */
-  osThreadDef(SensorTask, StartSensorTask, osPriorityNormal, 0, 512);
+  osThreadDef(SensorTask, StartSensorTask, osPriorityNormal, 0, 256);
   SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
 
   /* definition and creation of DisplayTask */
-  osThreadDef(DisplayTask, StartDisplayTask, osPriorityNormal, 0, 512);
+  osThreadDef(DisplayTask, StartDisplayTask, osPriorityNormal, 0, 256);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
 
   /* definition and creation of EncoderTask */
-  osThreadDef(EncoderTask, StartEncoderTask, osPriorityAboveNormal, 0, 512);
+  osThreadDef(EncoderTask, StartEncoderTask, osPriorityAboveNormal, 0, 256);
   EncoderTaskHandle = osThreadCreate(osThread(EncoderTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
